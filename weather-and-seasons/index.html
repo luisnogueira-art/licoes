@@ -67,6 +67,13 @@ h2{font-size:22px;line-height:1.2;margin:0 0 16px;font-weight:700;text-wrap:bala
 input.type{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
 .hint{font-size:14px;color:var(--muted);margin-top:8px}
+
+.combo{display:inline-block;margin-left:6px;font-size:14px;font-weight:800;background:var(--olive);color:#fff;border-radius:99px;padding:2px 10px}
+.score.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.25)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats span{background:var(--bg);border-radius:14px;padding:10px 6px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:22px;color:var(--ink)}
 </style>
 <main id="app" aria-live="polite"></main>
 
@@ -96,7 +103,9 @@ const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
 const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
-let step = -1, stars = 0, answer = null, checked = false;
+let step = -1, stars = 0, answer = null, checked = false, xp = 0, combo = 0, bestCombo = 0;
+const gain = ok => { if(ok){ combo++; bestCombo=Math.max(bestCombo,combo); } else combo=0; const g = ok ? 10 + Math.min(Math.max(combo-1,0),3)*5 : 0; xp += g; const s=$('#score'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); return g; };
+const comboTxt = () => combo>=2 ? ` <span class="combo">🔥 Combo x${combo}</span>` : '';
 const total = D.tasks.length;
 const spk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
@@ -117,7 +126,7 @@ function say(t,onfail){
   }catch(e){ if(onfail) onfail(); }
 }
 function setFoot(state, text, btn, enabled){ foot.className='foot'+(state?' '+state:''); msg.innerHTML=text||''; go.textContent=btn; go.disabled=!enabled; }
-function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = stars+' ★'; }
+function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
 
 function intro(){
   app.innerHTML = `<p class="kicker">${esc(D.date)} · ${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
@@ -141,7 +150,7 @@ function render(){
     const L=shuffle(t.pairs.map(p=>p[0])), R=shuffle(t.pairs.map(p=>p[1]));
     h += `<div class="pairs">${L.map((l,i)=>`<button class="chip" type="button" data-s="l" data-v="${esc(l)}">${esc(l)}</button><button class="chip" type="button" data-s="r" data-v="${esc(R[i])}">${esc(R[i])}</button>`).join('')}</div>`;
   } else if (t.type==='free'){
-    h += `<textarea id="fr" placeholder="${esc(t.placeholder||'')}"></textarea><p class="hint">No right or wrong here. Write what is true for you.</p>`;
+    h += `<textarea id="fr" placeholder="${esc(t.placeholder||'')}"></textarea><p class="hint">${esc(t.hint||'No right or wrong here. Write what is true for you.')} Write 3 sentences for +15 XP.</p>`;
   }
   app.innerHTML = h; window.scrollTo(0,0);
   setFoot('', '', t.type==='free'?'Finish':'Check', t.type==='free');
@@ -159,12 +168,12 @@ function bind(t){
   }
   if (t.type==='type'){ const i=$('#ty'); i.oninput=()=>{answer=i.value; go.disabled=!i.value.trim();}; i.onkeydown=e=>{ if(e.key==='Enter' && !go.disabled) go.click(); }; i.focus(); }
   if (t.type==='pairs'){
-    let pick=null, left=t.pairs.length; go.textContent='Continue';
+    let pick=null, left=t.pairs.length, miss=0; go.textContent='Continue';
     app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
       if (!pick || pick.dataset.s===c.dataset.s){ if(pick) pick.classList.remove('sel'); pick=c; c.classList.add('sel'); say(c.dataset.v); return; }
       const [l,r] = pick.dataset.s==='l'?[pick,c]:[c,pick];
-      if (t.pairs.some(p=>p[0]===l.dataset.v && p[1]===r.dataset.v)){ say(c.dataset.v); l.classList.add('done'); r.classList.add('done'); pick.classList.remove('sel'); pick=null; if(--left===0){ stars++; progress(); checked=true; setFoot('ok','Great job! All pairs matched.','Continue',true);} }
-      else { [l,r].forEach(x=>{x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');}); pick.classList.remove('sel'); pick=null; }
+      if (t.pairs.some(p=>p[0]===l.dataset.v && p[1]===r.dataset.v)){ say(c.dataset.v); l.classList.add('done'); r.classList.add('done'); pick.classList.remove('sel'); pick=null; if(--left===0){ stars++; const g=gain(miss===0); xp += miss===0?0:5; progress(); checked=true; setFoot('ok',`Great job! All pairs matched. +${miss===0?g:5} XP`+(miss===0?comboTxt():''),'Continue',true);} }
+      else { miss++; [l,r].forEach(x=>{x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');}); pick.classList.remove('sel'); pick=null; }
     });
   }
   if (t.type==='free'){ const f=$('#fr'); f.oninput=()=>{ answer=f.value; }; }
@@ -174,21 +183,38 @@ function check(){
   const t = D.tasks[step]; checked = true;
   const good = t.type==='type' ? (t.accept||[t.answer]).some(a=>norm(a)===norm(answer)) : norm(answer)===norm(t.answer);
   if (t.type==='choice' || t.type==='listen') app.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.v===t.answer) b.classList.add('right'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
-  if (good){ stars++; progress(); say(t.answer); setFoot('ok', pick(D.praise) + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
-  else { D.retry.push(t); setFoot('bad', `Correct answer: ${esc(t.answer)}` + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
+  if (good){ stars++; const g=gain(true); progress(); say(t.answer); setFoot('ok', pick(D.praise) + ` +${g} XP` + comboTxt() + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
+  else { gain(false); progress(); D.retry.push(t); setFoot('bad', `Correct answer: ${esc(t.answer)}` + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
 function finish(){
   const fr = $('#fr') ? $('#fr').value.trim() : '';
+  const lines = fr.split(/[\n.!?]+/).filter(s=>s.trim().split(/\s+/).length>=3).length;
+  const bonus = lines>=3 ? 15 : 0; xp += bonus;
   step = total; progress();
   const max = total - 1, pct = Math.round(stars/max*100);
+  const medal = pct>=90?['🥇','Gold']:pct>=70?['🥈','Silver']:['🥉','Bronze'];
+  let streak=1, done=1;
+  try{
+    const day=d=>d.toISOString().slice(0,10), today=day(new Date());
+    const days=JSON.parse(localStorage.getItem('rle-days')||'[]'); if(!days.includes(today)) days.push(today);
+    localStorage.setItem('rle-days',JSON.stringify(days.slice(-60)));
+    done=(+localStorage.getItem('rle-done')||0)+1; localStorage.setItem('rle-done',done);
+    const d=new Date(); streak=0; while(days.includes(day(d))){ streak++; d.setDate(d.getDate()-1); }
+  }catch(e){}
   app.innerHTML = `<p class="kicker">Lesson complete</p><h1>${pct>=80?'Excellent work!':pct>=50?'Good job!':'Nice try, keep going!'}</h1>
-  <div class="card"><p style="margin:0 0 6px;font-size:40px;font-weight:800;color:var(--olive)">${stars} / ${max} ★</p>
-  <p style="margin:0">${esc(D.mission)}</p></div>
+  <div class="card" style="text-align:center"><div style="font-size:64px;line-height:1">${medal[0]}</div>
+  <p style="margin:6px 0 0;font-size:40px;font-weight:800;color:var(--olive)">${xp} XP</p>
+  <p style="margin:0 0 12px;color:var(--muted);font-weight:600">${medal[1]} medal · ${stars} / ${max} correct</p>
+  <div class="stats"><span>🔥<b>${bestCombo}</b>best combo</span><span>📅<b>${streak}</b>day streak</span><span>📚<b>${done}</b>lessons done</span></div></div>
+  ${bonus?`<p class="hint" style="text-align:center">✍️ Writing bonus: +${bonus} XP</p>`:''}
+  <div class="card" style="margin-top:14px"><p style="margin:0">${esc(D.mission)}</p></div>
   ${D.retry.length?`<h2 style="margin-top:22px">Review these</h2><div class="card"><ul style="margin:0;padding-left:20px">${D.retry.map(t=>`<li>${esc(t.answer)}</li>`).join('')}</ul></div>`:''}
+  <div id="rank"></div>
   <p class="hint" id="cp"></p>`;
-  const report = `${D.title} (${D.date})\nScore: ${stars}/${max}\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
+  const report = `${D.title} (${D.date})\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
   setFoot('', 'Send your result to your teacher', 'Copy result', true);
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
 }
@@ -203,5 +229,6 @@ go.onclick = () => {
 intro();
 }
 </script>
+<script src="../rank.js"></script>
 </body>
 </html>
