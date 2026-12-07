@@ -1,5 +1,5 @@
 /* Real Life English — ranking. Set RLE_RANK_URL to the Apps Script web app URL. */
-window.RLE_RANK_URL = '';
+window.RLE_RANK_URL = 'https://script.google.com/macros/s/AKfycbwgG4vajZRg3m1zJPGSRG8QBSt4bRfBNlre3GRDRJwvhoKa9D3hDSbXCi9OPYiXbWcW/exec';
 window.rleRank = function (box, r) {
   if (!box) return;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
