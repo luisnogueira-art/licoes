@@ -76,6 +76,26 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 .stats span{background:var(--bg);border-radius:14px;padding:10px 6px;font-size:13px;color:var(--muted)}
 .stats b{display:block;font-size:22px;color:var(--ink)}
 </style>
+
+<style>
+.ll{position:fixed;right:max(2vw,10px);z-index:4;bottom:calc(var(--fh,96px) + 8px);width:84px;height:96px;border:0;background:none;padding:0;cursor:pointer;transition:bottom .2s}
+.ll svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(42,47,20,.25))}
+.ll.hop{animation:llhop .6s ease}
+.ll.wob{animation:llwob .5s ease}
+@keyframes llhop{30%{transform:translateY(4px) scale(1.08,.9)}60%{transform:translateY(-18px) scale(.95,1.06)}100%{transform:none}}
+@keyframes llwob{25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+.llb{position:fixed;right:max(2vw,10px);z-index:4;bottom:calc(var(--fh,96px) + 112px);width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:2px solid var(--olive);border-radius:18px;padding:14px 16px 12px;font-size:15px;box-shadow:0 8px 24px rgba(42,47,20,.18)}
+.llb::after{content:"";position:absolute;right:34px;bottom:-11px;width:18px;height:18px;background:var(--card);border-right:2px solid var(--olive);border-bottom:2px solid var(--olive);transform:rotate(45deg)}
+.llb b{color:var(--olive)}
+:root[data-theme=dark] .llb b{color:var(--sage)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .llb b{color:var(--sage)}}
+.llb p{margin:0 0 8px}
+.llb .x{float:right;border:0;background:none;font-size:20px;line-height:1;padding:2px 4px;margin:-6px -6px 0 8px;min-width:32px;min-height:32px;color:var(--muted)}
+.llb[hidden]{display:none}
+.bigll{width:150px;height:170px;margin:0 auto}
+.bigll svg{width:100%;height:100%}
+main{padding-bottom:200px}
+</style>
 <main id="app" aria-live="polite"></main>
 
 <style>
@@ -89,6 +109,8 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 .go{flex:1 1 200px;background:var(--olive);color:#fff;border:0;border-bottom:4px solid #3c4419;border-radius:16px;padding:14px 20px;font-weight:800;font-size:17px;min-height:54px}
 .go:disabled{background:var(--line);border-color:var(--line);color:var(--muted);cursor:default}
 </style>
+<button class="ll" id="ll" type="button" aria-label="Littlelife: tap for a tip"></button>
+<div class="llb" id="llb" role="status" hidden></div>
 <footer class="foot" id="foot">
   <div class="fin">
     <div class="msg" id="msg"></div>
@@ -98,7 +120,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 
 <script>
 {
-const D = {"title": "Weather and Seasons", "date": "Beginner lesson", "minutes": "5–7", "summary": "Today we talked about the weather. It was hot in Rio Preto: 30°C! We learned the months, the seasons and words for temperature. Rain is a thing; a rainy day has rain. We compared Rio Preto and Curitiba, and talked about the best weather to play soccer.", "words": [["weather", "sunny, rainy, cloudy"], ["season", "summer, fall, winter, spring"], ["hot", "33°C"], ["warm", "22°C"], ["cool", "16°C"], ["cold", "5°C"], ["rain → rainy", "sun → sunny"], ["I have a question", "ask your teacher"]], "praise": ["Great job!", "Perfect!", "Nice work!", "You got it!", "Excellent!"], "mission": "Your mission: look at the weather in your city every day this week. Tell your teacher one sentence, like: “Today it is sunny and hot.”", "retry": [], "tasks": [{"type": "choice", "q": "It is 33°C. The weather is…", "options": ["hot", "cold", "cool"], "answer": "hot", "why": "33°C is very warm: it is hot."}, {"type": "pairs", "q": "Match the temperature and the word", "pairs": [["5°C", "cold"], ["16°C", "cool"], ["22°C", "warm"], ["33°C", "hot"]]}, {"type": "choice", "q": "Complete the sentence", "ctx": "Look outside! It is raining. The day is ___.", "options": ["rainy", "rain", "rains"], "answer": "rainy", "why": "Rain is the thing. Rainy tells us how the day is."}, {"type": "listen", "q": "Listen and choose what you hear", "audio": "In Curitiba, the winter is cold.", "options": ["In Curitiba, the winter is cold.", "In Curitiba, the summer is cold.", "In Rio Preto, the winter is cold."], "answer": "In Curitiba, the winter is cold."}, {"type": "choice", "q": "Which city is colder in winter?", "options": ["Curitiba", "Rio Preto"], "answer": "Curitiba", "why": "Curitiba is in the south of Brazil. The winter is cold there."}, {"type": "choice", "q": "What month comes after February?", "options": ["March", "May", "January"], "answer": "March", "why": "January, February, March, April…"}, {"type": "type", "q": "Write the season", "ctx": "In Brazil, December, January and February are hot. It is ___.", "answer": "summer", "accept": ["summer", "it is summer", "it's summer"], "why": "December to February is summer in Brazil."}, {"type": "build", "q": "Build the sentence", "ctx": "You want to ask your teacher something.", "answer": "Teacher I have a question", "extra": ["has", "the"]}, {"type": "build", "q": "Build the sentence", "ctx": "Soccer: what is the best weather for you?", "answer": "I like to play soccer in cool weather", "extra": ["hot", "plays"]}, {"type": "free", "q": "Your turn! Write 3 sentences about the weather and the seasons.", "placeholder": "Today it is sunny and hot.\nIn summer I play soccer.\nIn winter Curitiba is cold.\n..."}]};
+const D = {"title": "Weather and Seasons", "date": "Beginner lesson", "minutes": "5–7", "summary": "Today we talked about the weather. It was hot in Rio Preto: 30°C! We learned the months, the seasons and words for temperature. Rain is a thing; a rainy day has rain. We compared Rio Preto and Curitiba, and talked about the best weather to play soccer.", "words": [["weather", "sunny, rainy, cloudy"], ["season", "summer, fall, winter, spring"], ["hot", "33°C"], ["warm", "22°C"], ["cool", "16°C"], ["cold", "5°C"], ["rain → rainy", "sun → sunny"], ["I have a question", "ask your teacher"]], "praise": ["Great job!", "Perfect!", "Nice work!", "You got it!", "Excellent!"], "mission": "Your mission: look at the weather in your city every day this week. Tell your teacher one sentence, like: “Today it is sunny and hot.”", "retry": [], "tasks": [{"type": "choice", "q": "It is 33°C. The weather is…", "options": ["hot", "cold", "cool"], "answer": "hot", "why": "33°C is very warm: it is hot.", "tip": "Think of a very warm summer day at the beach."}, {"type": "pairs", "q": "Match the temperature and the word", "pairs": [["5°C", "cold"], ["16°C", "cool"], ["22°C", "warm"], ["33°C", "hot"]], "tip": "Go from the lowest number to the highest: cold, cool, warm, hot.", "why": "Cold < cool < warm < hot."}, {"type": "choice", "q": "Complete the sentence", "ctx": "Look outside! It is raining. The day is ___.", "options": ["rainy", "rain", "rains"], "answer": "rainy", "why": "Rain is the thing. Rainy tells us how the day is.", "tip": "You need a word that describes the day. Look for the ending -y."}, {"type": "listen", "q": "Listen and choose what you hear", "audio": "In Curitiba, the winter is cold.", "options": ["In Curitiba, the winter is cold.", "In Curitiba, the summer is cold.", "In Rio Preto, the winter is cold."], "answer": "In Curitiba, the winter is cold.", "tip": "Listen for the city name and the season.", "why": "The sentence talks about the winter in a city in the south of Brazil."}, {"type": "choice", "q": "Which city is colder in winter?", "options": ["Curitiba", "Rio Preto"], "answer": "Curitiba", "why": "Curitiba is in the south of Brazil. The winter is cold there.", "tip": "Think about the south of Brazil."}, {"type": "choice", "q": "What month comes after February?", "options": ["March", "May", "January"], "answer": "March", "why": "January, February, March, April…", "tip": "Say the months in order: January, February…"}, {"type": "type", "q": "Write the season", "ctx": "In Brazil, December, January and February are hot. It is ___.", "answer": "summer", "accept": ["summer", "it is summer", "it's summer"], "why": "December to February is summer in Brazil.", "tip": "It's the hottest season of the year."}, {"type": "build", "q": "Build the sentence", "ctx": "You want to ask your teacher something.", "answer": "Teacher I have a question", "extra": ["has", "the"], "tip": "Start with the person you are talking to.", "why": "Teacher, I have a question. It's a polite way to start."}, {"type": "build", "q": "Build the sentence", "ctx": "Soccer: what is the best weather for you?", "answer": "I like to play soccer in cool weather", "extra": ["hot", "plays"], "tip": "Start with “I like to…” and finish with the weather.", "why": "I like to + verb + in cool weather."}, {"type": "free", "q": "Your turn! Write 3 sentences about the weather and the seasons.", "placeholder": "Today it is sunny and hot.\nIn summer I play soccer.\nIn winter Curitiba is cold.\n...", "tip": "Use the words from today: hot, cold, rainy, summer, winter…"}]};
 const $ = s => document.querySelector(s);
 const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,18 +148,36 @@ function say(t,onfail){
     if(onfail) setTimeout(()=>{ if(!started&&!speechSynthesis.speaking) onfail(); },2500);
   }catch(e){ if(onfail) onfail(); }
 }
-function setFoot(state, text, btn, enabled){ foot.className='foot'+(state?' '+state:''); msg.innerHTML=text||''; go.textContent=btn; go.disabled=!enabled; }
+
+const LL = {"feliz": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M170,118 Q194,100 196,72\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"196\" cy=\"72\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"80\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"83\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"124\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"127\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M84,126 Q102,146 120,126\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "quase": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"80\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"83\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"124\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"127\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M66,74 L90,68\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M138,74 L114,68\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M80,136 q7,-7 14,0 q7,7 14,0 q7,-7 14,0\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M160,40 C166,52 170,58 166,64 C162,70 152,68 152,60 C152,54 156,48 160,40 Z\" fill=\"#BFD3D6\" stroke=\"#586329\" stroke-width=\"3\"/><path d=\"M170,116 Q200,92 170,52\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"170\" cy=\"52\" r=\"8\" fill=\"#586329\"/></svg>", "medalha": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M34,122 Q8,98 10,64\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"64\" r=\"8\" fill=\"#586329\"/><path d=\"M170,114 Q196,92 196,60\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"196\" cy=\"60\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M68,100 Q80,82 92,100\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M112,100 Q124,82 136,100\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M82,120 Q102,162 122,120 Q102,128 82,120 Z\" fill=\"#2A2F12\" stroke=\"#2A2F12\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M92,136 Q102,146 112,136 Q102,130 92,136 Z\" fill=\"#C96B5B\"/><path d=\"M78,146 L100,174\" fill=\"none\" stroke=\"#586329\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M126,146 L104,174\" fill=\"none\" stroke=\"#586329\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"102\" cy=\"184\" r=\"16\" fill=\"#D9A93B\" stroke=\"#2A2F12\" stroke-width=\"3\"/><path d=\"M102,176 Q102,184 110,184 Q102,184 102,192 Q102,184 94,184 Q102,184 102,176 Z\" fill=\"#FFF1E4\"/><path d=\"M20,30 Q20,40 30,40 Q20,40 20,50 Q20,40 10,40 Q20,40 20,30 Z\" fill=\"#586329\"/><path d=\"M186,22 Q186,30 194,30 Q186,30 186,38 Q186,30 178,30 Q186,30 186,22 Z\" fill=\"#586329\"/><path d=\"M192,144 Q192,150 198,150 Q192,150 192,156 Q192,150 186,150 Q192,150 192,144 Z\" fill=\"#586329\"/></svg>", "pensando": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"85\" cy=\"89\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"88\" cy=\"84\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"129\" cy=\"89\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"132\" cy=\"84\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M92,132 Q104,126 114,132\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M114,72 L136,66\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"160\" cy=\"44\" r=\"5\" fill=\"#586329\"/><circle cx=\"174\" cy=\"24\" r=\"7\" fill=\"#586329\"/><circle cx=\"192\" cy=\"0\" r=\"10\" fill=\"#586329\"/><path d=\"M168,124 Q176,166 124,152\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"124\" cy=\"152\" r=\"8\" fill=\"#586329\"/></svg>"};
+const ll = $('#ll'), llb = $('#llb');
+const llSet = (face, anim) => { ll.innerHTML = LL[face]; if(anim){ ll.classList.remove('hop','wob'); void ll.offsetWidth; ll.classList.add(anim); } };
+const llSay = html => { llb.innerHTML = '<button class="x" type="button" aria-label="Close">×</button>' + html; llb.hidden = false; llb.querySelector('.x').onclick = e => { e.stopPropagation(); llHide(); }; };
+const llHide = () => { llb.hidden = true; };
+llb.onclick = llHide;
+document.addEventListener('pointerdown', e => { if(!llb.hidden && !llb.contains(e.target) && !ll.contains(e.target)) llHide(); }, true);
+const fh = () => document.documentElement.style.setProperty('--fh', foot.offsetHeight + 'px');
+try{ new ResizeObserver(fh).observe(foot); }catch(e){} fh();
+ll.onclick = () => {
+  if (!llb.hidden){ llHide(); return; }
+  const t = D.tasks[step];
+  if (!t){ llSet('feliz','hop'); llSay(step<0 ? '<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>' : '<p><b>You did it!</b></p><p>Copy your result and send it to your teacher.</p>'); return; }
+  if (checked && t.why){ llSet('feliz','hop'); llSay(`<p><b>Why?</b></p><p>${esc(t.why)}</p>`); return; }
+  llSet('pensando','wob');
+  llSay(`<p><b>Tip</b></p><p>${esc(t.tip||'Read it again slowly. You can do it!')}</p>`);
+};
+function setFoot(state, text, btn, enabled){ if(state==='ok') llSet('feliz','hop'); else if(state==='bad') llSet('quase','wob'); foot.className='foot'+(state?' '+state:''); msg.innerHTML=text||''; go.textContent=btn; go.disabled=!enabled; }
 function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
 
 function intro(){
   app.innerHTML = `<p class="kicker">${esc(D.date)} · ${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
   <div class="card"><p style="margin:0">${esc(D.summary)}</p>
   <ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul></div>`;
-  setFoot('', `${total} quick tasks`, 'Start', true);
+  setFoot('', `${total} quick tasks`, 'Start', true); llSet('feliz'); setTimeout(()=>{ llSet('feliz','hop'); llSay('<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>'); },600);
 }
 
 function render(){
-  const t = D.tasks[step]; answer = null; checked = false; progress();
+  const t = D.tasks[step]; answer = null; checked = false; progress(); llHide(); llSet('feliz');
   let h = `<p class="kicker">Task ${step+1} of ${total}</p><h2>${esc(t.q)}</h2>`;
   if (t.ctx) h += `<div class="ctx">${esc(t.ctx)}</div>`;
   if (t.type==='listen') h += `<button class="speak" id="sp" type="button">${spk} Listen</button>`;
@@ -185,7 +225,7 @@ function check(){
   const good = t.type==='type' ? (t.accept||[t.answer]).some(a=>norm(a)===norm(answer)) : norm(answer)===norm(t.answer);
   if (t.type==='choice' || t.type==='listen') app.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.v===t.answer) b.classList.add('right'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
   if (good){ stars++; const g=gain(true); progress(); say(t.answer); setFoot('ok', pick(D.praise) + ` +${g} XP` + comboTxt() + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
-  else { gain(false); progress(); D.retry.push(t); setFoot('bad', `Correct answer: ${esc(t.answer)}` + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
+  else { gain(false); progress(); D.retry.push(t); setFoot('bad', `Almost! Correct answer: ${esc(t.answer)}` + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
@@ -205,7 +245,7 @@ function finish(){
     const d=new Date(); streak=0; while(days.includes(day(d))){ streak++; d.setDate(d.getDate()-1); }
   }catch(e){}
   app.innerHTML = `<p class="kicker">Lesson complete</p><h1>${pct>=80?'Excellent work!':pct>=50?'Good job!':'Nice try, keep going!'}</h1>
-  <div class="card" style="text-align:center"><div style="font-size:64px;line-height:1">${medal[0]}</div>
+  <div class="card" style="text-align:center"><div class="bigll">${LL.medalha.replace("#D9A93B", medal[1]==="Gold"?"#D9A93B":medal[1]==="Silver"?"#BFC3C9":"#C98A4B")}</div><div style="font-size:40px;line-height:1">${medal[0]}</div>
   <p style="margin:6px 0 0;font-size:40px;font-weight:800;color:var(--olive)">${xp} XP</p>
   <p style="margin:0 0 12px;color:var(--muted);font-weight:600">${medal[1]} medal · ${stars} / ${max} correct</p>
   <div class="stats"><span>🔥<b>${bestCombo}</b>best combo</span><span>📅<b>${streak}</b>day streak</span><span>📚<b>${done}</b>lessons done</span></div></div>
@@ -216,7 +256,7 @@ function finish(){
   <p class="hint" id="cp"></p>`;
   if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
   const report = `${D.title} (${D.date})\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
-  setFoot('', 'Send your result to your teacher', 'Copy result', true);
+  setFoot('', 'Send your result to your teacher', 'Copy result', true); llHide(); llSet('medalha','hop'); ll.style.display='none';
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
 }
 
