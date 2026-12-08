@@ -33,6 +33,7 @@ ul.o li.r::before{content:"✓ "}
 .why{font-size:14px;margin-top:8px}.why b{color:var(--olive)}
 table{border-collapse:collapse;width:100%;margin:8px 0}td{border:2px solid var(--line);padding:8px 10px}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--olive);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.45;cursor:default}
 .btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;list-style:none;padding:0;margin:0}
@@ -40,7 +41,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td{border:2px solid var(-
 .day{margin:22px 0 8px;font-weight:800}
 .item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .item .n{flex:1 1 160px;font-weight:700}.item .n small{display:block;font-weight:500;color:var(--muted);font-size:13px}
-.item a{font-size:14px;padding:8px 12px;min-height:38px}
+.acts{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.acts .btn{justify-content:center;font-size:13px;padding:8px 6px;min-height:40px}
 input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:1}
 </style>
 </head>
@@ -57,18 +58,31 @@ const P=new URLSearchParams(location.search), slug=(P.get('l')||'').replace(/[^a
 const nice=s=>s.replace(/-\d{4}$/,'').split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
 const dateOf=s=>{const m=s.match(/-(\d{2})(\d{2})$/);return m?{k:m[2]+m[1],t:m[1]+'/'+m[2]}:{k:'0000',t:'Sem data'}};
 const TYPES={choice:'Múltipla escolha',pairs:'Ligar pares',listen:'Ouvir e escolher',type:'Escrever a resposta',build:'Montar a frase',free:'Produção livre'};
+const SITE='https://licoes.reallifeenglishschool.com/';
+const link=s=>SITE+s+'/';
+const first=s=>nice(s).split(' ')[0];
+function msg(s,D){const en=/intermediate|advanced|upper/i.test(D.date||''), t=D.title, n=first(s), m=D.minutes||'5', mp=m.replace('–',' a '), me=m.replace('–',' to ');
+  const audio=JSON.stringify(D).match(/60.?second|60s/i);
+  return en?'Hi '+n+'! 😊 Great class today! Here is your lesson: '+t+'\n'+link(s)+'\nIt takes about '+me+' minutes. When you finish, tap the copy button and send me your result here.'+(audio?" And don't forget the 60-second audio on WhatsApp!":'')+' 🎧'
+    :'Oi, '+n+'! 😊 Preparei uma lição rápida com o que a gente viu na aula hoje: '+t+'\n'+link(s)+'\nLeva uns '+mp+' minutinhos! No final, toque no botão de copiar e me mande o resultado aqui. 💪';}
+async function load(s){const r=await fetch('../'+s+'/index.html',{cache:'no-store'});if(!r.ok)throw 0;const x=await r.text();return JSON.parse(x.match(/const D = (\{.*?\});\n/s)[1])}
+async function copy(b,txt,label){try{await navigator.clipboard.writeText(txt);b.textContent='Copiado ✓'}catch(e){prompt('Copie:',txt)}setTimeout(()=>b.textContent=label,1800)}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 
 async function list(){
   let dirs=[];
   try{const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/');if(!r.ok)throw 0;dirs=(await r.json()).filter(x=>x.type==='dir'&&!SKIP.includes(x.name)&&!x.name.startsWith('.')).map(x=>x.name)}catch(e){}
-  let h='<h1>Lições publicadas</h1><p class="muted">Toque em <b>Revisar</b> para ver as 10 tarefas com as respostas, sem jogar e sem contar pontos.</p>';
+  let h='<h1>Lições publicadas</h1><p class="muted">Toque em <b>Revisar</b> para ver as 10 tarefas com as respostas, sem jogar e sem contar pontos. <b>Copiar link</b> e <b>Mensagem</b> (texto pronto para o WhatsApp) copiam o link normal do aluno (sem a revisão).</p>';
   h+='<form class="row" id="f"><input id="s" placeholder="ou digite o link, ex.: samuel-0812" autocapitalize="off"><button class="btn">Revisar</button></form>';
   if(!dirs.length)h+='<p class="muted">Não consegui carregar a lista agora. Digite o nome da lição acima.</p>';
   const g={};dirs.forEach(d=>{const x=dateOf(d);(g[x.k]=g[x.k]||{t:x.t,a:[]}).a.push(d)});
   Object.keys(g).sort().reverse().forEach(k=>{h+='<div class="day">'+(g[k].t==='Sem data'?'Demonstração':'Aulas de '+g[k].t)+'</div>';
-    g[k].a.sort().forEach(d=>{h+='<div class="item"><div class="n">'+esc(nice(d))+'<small>'+esc(d)+'</small></div><a class="btn" href="?l='+d+'">Revisar</a><a class="btn alt" href="../'+d+'/">Abrir lição</a></div>'})});
+    g[k].a.sort().forEach(d=>{h+='<div class="item"><div class="n">'+esc(nice(d))+'<small id="t-'+d+'">'+esc(d)+'</small></div><div class="acts"><a class="btn" href="?l='+d+'">Revisar</a><button class="btn alt" data-link="'+d+'">Copiar link</button><button class="btn alt" data-msg="'+d+'" disabled>Mensagem</button></div></div>'})});
   app.innerHTML=h;
+  const cache={};
+  app.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>copy(b,link(b.dataset.link),'Copiar link'));
+  app.querySelectorAll('[data-msg]').forEach(b=>{const d=b.dataset.msg;b.onclick=()=>copy(b,msg(d,cache[d]),'Mensagem');
+    load(d).then(D=>{cache[d]=D;b.disabled=false;document.getElementById('t-'+d).textContent=D.title}).catch(()=>b.remove())});
   document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=document.getElementById('s').value.trim().replace(/^.*reallifeenglishschool\.com\//,'').replace(/[/?].*$/,'');if(v)location.search='?l='+encodeURIComponent(v)};
 }
 
@@ -92,10 +106,10 @@ function asText(D){
 }
 async function show(){
   let D;
-  try{const r=await fetch('../'+slug+'/index.html',{cache:'no-store'});if(!r.ok)throw 0;const s=await r.text();const m=s.match(/const D = (\{.*?\});\n/s);D=JSON.parse(m[1])}
+  try{D=await load(slug)}
   catch(e){app.innerHTML='<h1>Lição não encontrada</h1><p class="muted">Confira o nome: '+esc(slug)+'</p><a class="btn" href="./">Ver todas as lições</a>';return}
   document.title='Revisão · '+D.title;
-  let h='<div class="row"><a class="btn alt" href="./">← Todas as lições</a><a class="btn alt" href="../'+slug+'/">Abrir como aluno</a><button class="btn" id="cp">Copiar texto</button></div>';
+  let h='<div class="row"><a class="btn alt" href="./">← Todas as lições</a><a class="btn alt" href="../'+slug+'/">Abrir como aluno</a></div><div class="row"><button class="btn" id="cl">Copiar link do aluno</button><button class="btn" id="cm">Mensagem WhatsApp</button><button class="btn alt" id="cp">Copiar revisão</button></div>';
   h+='<h1>'+esc(D.title)+'</h1><div class="muted">'+esc(nice(slug))+' · '+esc(D.date)+' · '+esc(D.minutes)+' min</div>';
   h+='<h2>Resumo da aula</h2><div class="card">'+esc(D.summary)+'</div>';
   if(D.words&&D.words.length)h+='<h2>Vocabulário</h2><ul class="words">'+D.words.map(w=>'<li><b>'+esc(w[0])+'</b>'+esc(w[1])+'</li>').join('')+'</ul>';
@@ -103,7 +117,10 @@ async function show(){
   h+='<h2>Missão</h2><div class="card">'+esc(D.mission)+'</div>';
   app.innerHTML=h;
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
-  const cp=document.getElementById('cp');cp.onclick=async()=>{try{await navigator.clipboard.writeText(asText(D));cp.textContent='Copiado ✓'}catch(e){cp.textContent='Não deu para copiar'}};
+  const g=i=>document.getElementById(i);
+  g('cl').onclick=()=>copy(g('cl'),link(slug),'Copiar link do aluno');
+  g('cm').onclick=()=>copy(g('cm'),msg(slug,D),'Mensagem WhatsApp');
+  g('cp').onclick=()=>copy(g('cp'),asText(D),'Copiar revisão');
 }
 slug?show():list();
 </script>
