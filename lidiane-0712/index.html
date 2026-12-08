@@ -99,6 +99,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 <script>
 {
 const D = {"title": "My Weekend and My Family", "date": "Beginner lesson", "minutes": "5–7", "summary": "Today we talked about your weekend, your work and your family. You told me you had a good weekend and visited clients in another city. We practised the past (have → had, go → went), the days of the week, family words and how to say your age in English.", "words": [["have → had", "I had a good weekend"], ["go → went", "I went to a city"], ["visit → visited", "I visited my clients"], ["sleep → slept", "I slept at 11 p.m."], ["yesterday / tomorrow", "Sunday / Tuesday"], ["I am 35", "not “I have 35 years”"], ["grandmother, aunt, uncle", "cousin, sister, brother"], ["Can you repeat, please?", "when you don't understand"]], "praise": ["Great job!", "Perfect!", "Nice work!", "You got it!", "Excellent!"], "mission": "Your mission: send your teacher a WhatsApp audio with 3 sentences about your weekend. Use: “I went…”, “I visited…” and “I slept…”.", "retry": [], "tasks": [{"type": "choice", "q": "Complete the sentence", "ctx": "Last weekend was very nice. I ___ a good weekend.", "options": ["had", "have", "has"], "answer": "had", "why": "“Have” is the present. “Had” is the past."}, {"type": "pairs", "q": "Match the present and the past", "pairs": [["go", "went"], ["visit", "visited"], ["sleep", "slept"], ["have", "had"]]}, {"type": "choice", "q": "How old are you? Choose the correct answer.", "options": ["I am 35.", "I have 35 years.", "I am 35 years."], "answer": "I am 35.", "why": "In English we use “I am” for age: I am 35."}, {"type": "choice", "q": "Today is Monday. Tomorrow is…", "options": ["Tuesday", "Sunday", "Friday"], "answer": "Tuesday", "why": "Monday (1), Tuesday (2), Wednesday (3)…"}, {"type": "pairs", "q": "Family: match the person and the word", "pairs": [["your mother's mother", "grandmother"], ["your mother's sister", "aunt"], ["your mother's brother", "uncle"], ["your aunt's son", "cousin"]]}, {"type": "listen", "q": "Listen and choose what you hear", "audio": "I have clients in many cities.", "options": ["I have clients in many cities.", "I had clients in many cities.", "I have friends in many cities."], "answer": "I have clients in many cities."}, {"type": "build", "q": "Build the sentence", "ctx": "Talk about your work.", "answer": "I have clients in other countries", "extra": ["has", "country"]}, {"type": "choice", "q": "You don't understand. What do you say?", "options": ["Sorry, I don't understand.", "Sorry, I not understand.", "Sorry, I no understand."], "answer": "Sorry, I don't understand.", "why": "I + don't + verb: I don't understand."}, {"type": "build", "q": "Build the question", "ctx": "Your teacher speaks very fast.", "answer": "Can you repeat please", "extra": ["repeats", "do"]}, {"type": "free", "q": "Your turn! Write 3 sentences about your weekend.", "placeholder": "I had a good weekend.\nOn Friday I went to…\nOn Saturday I slept…"}]};
+const LVL = /beginner|elementary|intermediate|advanced|upper|\b[ABC][12]\b/i.test(D.date||''); // nível não aparece para o aluno
 const $ = s => document.querySelector(s);
 const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,7 +131,7 @@ function setFoot(state, text, btn, enabled){ foot.className='foot'+(state?' '+st
 function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
 
 function intro(){
-  app.innerHTML = `<p class="kicker">${esc(D.date)} · ${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
+  app.innerHTML = `<p class="kicker">${LVL?'':esc(D.date)+' · '}${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
   <div class="card"><p style="margin:0">${esc(D.summary)}</p>
   <ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul></div>`;
   setFoot('', `${total} quick tasks`, 'Start', true);
@@ -215,7 +216,7 @@ function finish(){
   <div id="rank"></div>
   <p class="hint" id="cp"></p>`;
   if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
-  const report = `${D.title} (${D.date})\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
   setFoot('', 'Send your result to your teacher', 'Copy result', true);
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
 }

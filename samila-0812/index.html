@@ -99,6 +99,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 <script>
 {
 const D = {"title": "All About Samila", "date": "A gift from Luis", "minutes": "5", "summary": "A little game made just for you, Samila! 💚 Thirty years, many cities, one big Leo heart. How well do you know your own story? Let's play!", "words": [["Mato Grosso", "where it all started"], ["Curitiba", "home now"], ["Camila", "the love of her life"], ["Leo ♌", "born to shine"], ["Marília Mendonça", "the queen"], ["Prudential", "work, work, work"]], "praise": ["Roar! 🦁", "Perfect!", "You know yourself!", "Excellent!", "Yes, queen!"], "mission": "Your mission: play a Marília Mendonça song today and sing it very loud (Camila can sing too). Then send your result to Luis! 💚", "retry": [], "tasks": [{"type": "choice", "q": "How old is Samila?", "options": ["thirty", "thirteen", "forty"], "answer": "thirty", "why": "30 years old, and looking great! ✨"}, {"type": "choice", "q": "Where is Samila from?", "options": ["Mato Grosso", "Bahia", "Rio Grande do Sul"], "answer": "Mato Grosso", "why": "From Mato Grosso: hot sun, big sky, big heart."}, {"type": "pairs", "q": "Match the place and the story", "pairs": [["Mato Grosso", "she is from"], ["Rio Preto", "she lived"], ["Curitiba", "she lives now"], ["Prudential", "she works with"]]}, {"type": "build", "q": "Build the sentence", "ctx": "Rio Preto, then Rio Claro, then… Curitiba!", "answer": "Now she lives in Curitiba", "extra": ["live", "lived"]}, {"type": "choice", "q": "Curitiba in winter is…", "options": ["cold", "hot", "very hot"], "answer": "cold", "why": "Mato Grosso is hot. Curitiba is cold! Time for a big jacket. 🧥"}, {"type": "choice", "q": "Samila is married to…", "options": ["Camila", "Marília", "Carla"], "answer": "Camila", "why": "Samila and Camila: even the names match! 💕"}, {"type": "choice", "q": "What is her zodiac sign?", "options": ["Leo", "Virgo", "Cancer"], "answer": "Leo", "why": "Leo: strong, warm and born to shine. 🦁"}, {"type": "type", "q": "Who is her favorite singer?", "ctx": "The queen of sofrência: ______ Mendonça", "answer": "Marília", "accept": ["marília", "marilia", "marília mendonça", "marilia mendonca", "marilia mendonça", "marília mendonca"], "why": "Marília Mendonça, forever the queen. 🎤"}, {"type": "listen", "q": "Listen and choose what you hear", "audio": "Samila works with Prudential.", "options": ["Samila works with Prudential.", "Samila walks with Prudential.", "Camila works with Prudential."], "answer": "Samila works with Prudential."}, {"type": "free", "q": "Your turn! Write 3 sentences about you.", "placeholder": "I am from Mato Grosso.\nI live in Curitiba with Camila.\nI love Marília Mendonça.\n...", "hint": "No right or wrong here. Write in English, and Luis will love it."}]};
+const LVL = /beginner|elementary|intermediate|advanced|upper|\b[ABC][12]\b/i.test(D.date||''); // nível não aparece para o aluno
 const $ = s => document.querySelector(s);
 const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,7 +131,7 @@ function setFoot(state, text, btn, enabled){ foot.className='foot'+(state?' '+st
 function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
 
 function intro(){
-  app.innerHTML = `<p class="kicker">${esc(D.date)} · ${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
+  app.innerHTML = `<p class="kicker">${LVL?'':esc(D.date)+' · '}${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
   <div class="card"><p style="margin:0">${esc(D.summary)}</p>
   <ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul></div>`;
   setFoot('', `${total} quick tasks`, 'Start', true);
@@ -215,7 +216,7 @@ function finish(){
   <div id="rank"></div>
   <p class="hint" id="cp"></p>`;
   if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
-  const report = `${D.title} (${D.date})\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
   setFoot('', 'Send your result to Luis', 'Copy result', true);
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for Luis.'; }catch(e){ $('#cp').textContent=report; } };
 }

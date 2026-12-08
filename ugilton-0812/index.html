@@ -99,6 +99,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:14px;bo
 <script>
 {
 const D = {"title": "How Do I Say…? Past and Days", "date": "Beginner lesson", "minutes": "5–7", "summary": "Today we talked about a birthday party on the weekend. We used the past: I ate, I drank. We said the days of the week. And we learned a super question: “How do I say…?” It is OK to forget a word. Don't stop. Ask!", "words": [["How do I say…?", "ask when you forget a word"], ["eat → ate", "I ate cake."], ["drink → drank", "I drank beer."], ["birthday party", "a party for a birthday"], ["barbecue", "meat on the fire"], ["Friday, Saturday, Sunday", "the weekend"], ["Did you…?", "a question about the past"], ["Will you…?", "a question about the future"]], "praise": ["Great job!", "Perfect!", "Nice work!", "You got it!", "Excellent!"], "mission": "Your mission: when you forget a word, don't stop. Say: “How do I say…?” And tell your teacher 2 sentences: “On Saturday I ate…” and “I drank…”.", "retry": [], "tasks": [{"type": "choice", "q": "You forget a word. What do you say?", "options": ["How do I say this in English?", "I don't know.", "No remember."], "answer": "How do I say this in English?", "why": "It is OK to forget. Ask: “How do I say…?” and keep talking."}, {"type": "pairs", "q": "Match: today → yesterday", "pairs": [["eat", "ate"], ["drink", "drank"], ["go", "went"], ["work", "worked"]]}, {"type": "build", "q": "Build the sentence", "ctx": "Who? I. What did I do? I ate. What? Barbecue.", "answer": "I ate barbecue on Saturday", "extra": ["eat", "in"]}, {"type": "choice", "q": "Which sentence is correct?", "ctx": "Who + action + what", "options": ["I ate cake.", "Ate I cake.", "Cake I ate."], "answer": "I ate cake.", "why": "First who (I), then the action (ate), then what (cake)."}, {"type": "listen", "q": "Listen and choose what you hear", "audio": "I drank beer and I ate cake.", "options": ["I drank beer and I ate cake.", "I drink beer and I eat cake.", "I ate beer and I drank cake."], "answer": "I drank beer and I ate cake."}, {"type": "pairs", "q": "Match the day and the next day", "pairs": [["Friday", "Saturday"], ["Saturday", "Sunday"], ["Sunday", "Monday"], ["Wednesday", "Thursday"]]}, {"type": "listen", "q": "Listen. This question is about…", "audio": "Did you work yesterday?", "options": ["the past (yesterday)", "the future (tomorrow)", "every day"], "answer": "the past (yesterday)", "why": "Did = a question about the past. Just look at it. You don't need to use it now."}, {"type": "pairs", "q": "Look and match: question → time", "pairs": [["Did you…?", "yesterday"], ["Do you…?", "every day"], ["Will you…?", "tomorrow"]]}, {"type": "build", "q": "Build the question", "ctx": "You forget a word. Ask your teacher!", "answer": "How do I say this in English", "extra": ["know", "don't"]}, {"type": "free", "q": "Your turn! Write 3 sentences about your weekend.", "placeholder": "On Saturday I ate...\nI drank...\nOn Sunday I...\n..."}]};
+const LVL = /beginner|elementary|intermediate|advanced|upper|\b[ABC][12]\b/i.test(D.date||''); // nível não aparece para o aluno
 const $ = s => document.querySelector(s);
 const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,7 +131,7 @@ function setFoot(state, text, btn, enabled){ foot.className='foot'+(state?' '+st
 function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
 
 function intro(){
-  app.innerHTML = `<p class="kicker">${esc(D.date)} · ${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
+  app.innerHTML = `<p class="kicker">${LVL?'':esc(D.date)+' · '}${esc(D.minutes)} minutes</p><h1>${esc(D.title)}</h1>
   <div class="card"><p style="margin:0">${esc(D.summary)}</p>
   <ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul></div>`;
   setFoot('', `${total} quick tasks`, 'Start', true);
@@ -215,7 +216,7 @@ function finish(){
   <div id="rank"></div>
   <p class="hint" id="cp"></p>`;
   if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
-  const report = `${D.title} (${D.date})\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
   setFoot('', 'Send your result to your teacher', 'Copy result', true);
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
 }
