@@ -175,7 +175,7 @@ let step = -1, stars = 0, answer = null, checked = false, xp = 0, combo = 0, bes
 const gain = ok => { if(ok){ combo++; bestCombo=Math.max(bestCombo,combo); } else combo=0; const g = ok ? 10 + Math.min(Math.max(combo-1,0),3)*5 : 0; xp += g; const s=$('#score'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); return g; };
 const comboTxt = () => combo>=2 ? ` <span class="combo">🔥 Combo x${combo}</span>` : '';
 const Q = D.tasks.slice(); let total = Q.length, extras = 0;
-const MAXEX = 3, MAIN = D.tasks.length;
+const MAXEX = 2, MAIN = D.tasks.length;
 const scored = t => !['free','notice'].includes(t.type);
 const choiceLike = t => ['choice','listen','stuck'].includes(t.type);
 function addExtra(t){
@@ -210,9 +210,10 @@ function say(t,onfail){
     if(!VOICE) pickVoice();
     const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; if(VOICE) u.voice=VOICE;
     let started=false; u.onstart=()=>{started=true;}; u.onerror=()=>{ if(!started&&onfail) onfail(); };
-    if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
-    speechSynthesis.resume();
-    setTimeout(()=>speechSynthesis.speak(u),60);
+    const busy = speechSynthesis.speaking||speechSynthesis.pending;
+    if (busy){ speechSynthesis.cancel(); setTimeout(()=>speechSynthesis.speak(u),80); }
+    else speechSynthesis.speak(u);   // same tap: Android/iPhone only play speech started by a touch
+    try{ speechSynthesis.resume(); }catch(e){}
     if(onfail) setTimeout(()=>{ if(!started&&!speechSynthesis.speaking) onfail(); },2500);
   }catch(e){ if(onfail) onfail(); }
 }
@@ -273,7 +274,7 @@ function render(){
 
 function bind(t){
   if (t.type==='listen') $('#sp').onclick = () => say(t.audio, () => { if(!$('#nosound')){ $('#sp').insertAdjacentHTML('afterend', `<div class="ctx" id="nosound">No sound? Turn up the volume and turn off silent mode. Or read it: <b>${esc(t.audio)}</b></div>`); } });
-  if (t.type==='notice') app.querySelectorAll('.ex').forEach(b => b.onclick = () => say(b.dataset.say));
+  if (t.type==='notice') app.querySelectorAll('.ex').forEach(b => b.onclick = () => say(b.dataset.say, () => { if(!$('#nosound')) app.querySelector('.notice').insertAdjacentHTML('afterend', '<div class="ctx" id="nosound" style="margin-top:12px">No sound? Turn up the volume and turn off silent mode. You can also read the sentences.</div>'); }));
   if (choiceLike(t)){
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if(checked) return; app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); answer=b.dataset.v; go.disabled=false; });
   }
