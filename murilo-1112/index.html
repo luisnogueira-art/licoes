@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>if(/[?&]revisar/.test(location.search)){location.replace("/revisar/?l="+location.pathname.split("/").filter(function(p){return p&&p!=="index.html"}).pop())}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF1E4">
+<title>How Much or How Many?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, short and encouraging, simple English
+   IDEA: an iPhone app lesson (large titles, frosted-glass bars, rounded cards), one task per screen
+   PICTURE: the task itself, big tappable answer tiles; Littlelife gives tips
+   COLOUR and TYPE: Real Life English olive #586329, sage #A8AC57, cream #FFF1E4; Montserrat
+   LAYOUT: one centred column, floating glass progress bar on top, floating glass check bar at the bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF1E4,#12150a);--bg2:light-dark(#f6e6d4,#1b1f10);
+--card:light-dark(rgba(255,255,255,.8),rgba(40,46,22,.78));--solid:light-dark(#fff,#262b16);
+--ink:light-dark(#22260f,#f6eddc);--muted:light-dark(#6b6c55,#b9b59d);
+--olive:#586329;--sage:#A8AC57;--oliveInk:light-dark(#586329,#c9cd7d);--tint:light-dark(rgba(168,172,87,.16),rgba(168,172,87,.14));
+--line:light-dark(rgba(88,99,41,.14),rgba(246,237,220,.10));
+--ok:light-dark(#e6ecc9,#33401a);--okInk:light-dark(#46531a,#d9e5a8);
+--bad:light-dark(#fadcd2,#4d2216);--badInk:light-dark(#9a3413,#f6c2b0);
+--glass:light-dark(rgba(255,248,240,.72),rgba(28,32,15,.72));
+--shadow:0 10px 30px light-dark(rgba(60,50,20,.10),rgba(0,0,0,.4));--shadow2:0 3px 12px light-dark(rgba(60,50,20,.08),rgba(0,0,0,.3))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(120% 55% at 100% 0,light-dark(rgba(168,172,87,.30),rgba(88,99,41,.35)),transparent 60%),radial-gradient(90% 40% at 0 100%,light-dark(rgba(168,172,87,.16),rgba(88,99,41,.18)),transparent 60%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:2;margin:calc(env(safe-area-inset-top) + 8px) auto 0;width:calc(100% - 24px);max-width:616px;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 7px;border-radius:26px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--line);box-shadow:var(--shadow)}
+.logo{width:38px;height:38px;border-radius:12px;flex:none;box-shadow:var(--shadow2)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--olive));border-radius:99px;transition:width .45s cubic-bezier(.2,.9,.3,1)}
+.score{font-weight:800;color:var(--oliveInk);font-size:14px;white-space:nowrap;background:var(--tint);border-radius:99px;padding:7px 12px}
+</style>
+<header class="top">
+  <img class="logo" alt="Real Life English" src="data:image/jpeg;base64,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">
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <span class="score" id="score">0 XP</span>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:10px 16px 140px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 4px 6px}
+h1{font-size:clamp(30px,8vw,36px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;line-height:1.18;margin:0 0 16px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.sec{font-size:20px;font-weight:800;margin:24px 4px 10px;letter-spacing:-.01em}
+.card{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(140deg,#586329,#7a8436);color:#fff8ec;border-radius:28px;padding:20px 20px 22px;box-shadow:var(--shadow);margin-top:14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,241,228,.10)}
+.hero .kicker{color:#e4e7c0;margin:0 0 6px}
+.hero h1{color:#fff;margin:0 0 12px}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px}
+.hero .tags span{background:rgba(255,241,228,.18);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.words li{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:var(--shadow2);border-radius:20px;padding:12px 14px;font-size:14px;color:var(--muted)}
+.words b{display:block;font-size:17px;color:var(--ink);line-height:1.25;margin-bottom:2px}
+.opts{display:grid;gap:10px}
+.opt,.chip{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:2px solid transparent;box-shadow:var(--shadow2),0 0 0 1px var(--line);border-radius:20px;padding:14px 16px;min-height:56px;text-align:left;font-size:17px;font-weight:600;transition:transform .15s,background .2s,border-color .2s}
+.opt{position:relative;padding-right:54px;width:100%}
+.opt::after{content:"";position:absolute;right:16px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;display:grid;place-items:center;font-size:14px;font-weight:800;line-height:20px;text-align:center;color:#fff}
+.opt:active,.chip:active{transform:scale(.97)}
+.opt.sel,.chip.sel{border-color:var(--olive);background:var(--ok)}
+.opt.sel::after{background:var(--olive);border-color:var(--olive);content:"✓"}
+.opt.right{border-color:#7a8c22;background:var(--ok);color:var(--okInk)}
+.opt.right::after{background:#7a8c22;border-color:#7a8c22;content:"✓"}
+.opt.wrong{border-color:#c0502d;background:var(--bad);color:var(--badInk)}
+.opt.wrong::after{background:#c0502d;border-color:#c0502d;content:"✕"}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{text-align:center}
+.pairs .chip.sel{background:var(--olive);border-color:var(--olive);color:#fff}
+.chip.done{opacity:.3;transform:scale(.95);pointer-events:none;box-shadow:none}
+.chip.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.slot{min-height:76px;border:1.5px dashed light-dark(rgba(88,99,41,.3),rgba(246,237,220,.22));background:var(--tint);border-radius:22px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:12px;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.bank .chip,.slot .chip{padding:10px 16px;min-height:46px;font-size:16px;border-radius:99px}
+.slot .chip{background:var(--solid)}
+.ctx{background:var(--tint);border-radius:18px;padding:13px 16px;margin-bottom:14px;color:var(--ink);font-size:16px}
+.speak{display:inline-flex;align-items:center;gap:10px;background:var(--olive);color:#fff;border:0;border-radius:99px;padding:13px 22px;font-weight:700;min-height:52px;margin-bottom:16px;box-shadow:0 8px 20px rgba(88,99,41,.35)}
+.speak:active{transform:scale(.97)}
+.speak svg{width:22px;height:22px}
+input.type,textarea{width:100%;font:inherit;font-size:18px;padding:15px 18px;border-radius:20px;border:1px solid var(--line);background:var(--solid);color:var(--ink);box-shadow:var(--shadow2)}
+textarea{min-height:160px;font-size:16px;resize:vertical}
+input.type:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px light-dark(rgba(168,172,87,.45),rgba(168,172,87,.35))}
+.hint{font-size:14px;color:var(--muted);margin:8px 4px 0}
+
+.combo{display:inline-block;margin-left:6px;font-size:13px;font-weight:800;background:var(--olive);color:#fff;border-radius:99px;padding:2px 10px}
+.score.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.18)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stats span{background:var(--tint);border-radius:18px;padding:12px 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.stats b{display:block;font-size:24px;color:var(--ink);font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--olive);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;margin:0 0 10px}
+.badge.ex{background:linear-gradient(90deg,#c98a1b,#d9a93b)}
+.notice{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.notice .pat{background:linear-gradient(140deg,#586329,#7a8436);color:#fff;padding:18px;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.notice .ex{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:13px 16px;font-size:17px;font-weight:600;min-height:52px;position:relative}
+.notice .ex+.ex::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}
+.notice .ex i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--oliveInk);display:grid;place-items:center}
+.notice .ex i svg{width:18px;height:18px}
+.notice .note{padding:12px 16px 16px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+.rc{display:block;margin-top:6px;font-weight:600;font-size:15px;line-height:1.45}
+.rc s{opacity:.75}
+.rc mark{background:light-dark(rgba(168,172,87,.45),rgba(168,172,87,.35));color:inherit;border-radius:6px;padding:0 3px}
+.fixed{color:var(--oliveInk);font-weight:800}
+.xp{margin:6px 0 0;font-size:44px;font-weight:800;color:var(--oliveInk);letter-spacing:-.02em;line-height:1.1}
+body .rle-sheet{background:var(--solid);border-radius:28px;border:1px solid var(--line)}
+body .rle-ov{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#rank .card a{color:var(--oliveInk)!important}
+#rank .go{flex:0 1 auto!important;min-height:52px}
+</style>
+
+<style>
+.ll{position:fixed;right:max(2vw,12px);z-index:4;bottom:calc(var(--fh,96px) + env(safe-area-inset-bottom) + 18px);width:80px;height:92px;border:0;background:none;padding:0;cursor:pointer;transition:bottom .2s}
+.ll svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(42,47,20,.25))}
+.ll.hop{animation:llhop .6s ease}
+.ll.wob{animation:llwob .5s ease}
+@keyframes llhop{30%{transform:translateY(4px) scale(1.08,.9)}60%{transform:translateY(-18px) scale(.95,1.06)}100%{transform:none}}
+@keyframes llwob{25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+.llb{position:fixed;right:max(2vw,12px);z-index:4;bottom:calc(var(--fh,96px) + env(safe-area-inset-bottom) + 120px);width:min(320px,calc(100vw - 24px));background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px 10px;font-size:15px;box-shadow:0 12px 40px rgba(0,0,0,.18);animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.llb::after{content:"";position:absolute;right:34px;bottom:-9px;width:16px;height:16px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.llb b{color:var(--oliveInk)}
+.llb p{margin:0 0 6px}
+.llb .x{float:right;border:0;background:var(--tint);border-radius:50%;font-size:16px;line-height:1;padding:0;margin:-4px -6px 0 8px;width:30px;height:30px;color:var(--muted)}
+.llb[hidden]{display:none}
+.bigll{width:140px;height:160px;margin:0 auto}
+.bigll svg{width:100%;height:100%}
+main{padding-bottom:220px}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.foot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:calc(100% - 24px);max-width:616px;z-index:3;background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--line);border-radius:28px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);transition:background .25s}
+.foot.ok{background:light-dark(rgba(230,236,201,.9),rgba(51,64,26,.9))}
+.foot.bad{background:light-dark(rgba(250,220,210,.9),rgba(77,34,22,.9))}
+.fin{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.msg{flex:1 1 240px;font-weight:800;font-size:16px;padding:0 6px}
+.msg:empty{display:none}
+.foot.ok .msg{color:var(--okInk)}.foot.bad .msg{color:var(--badInk)}
+.msg small{display:block;font-weight:500;font-size:14px;line-height:1.4;margin-top:2px}
+.go{flex:1 1 200px;background:var(--olive);color:#fff;border:0;border-radius:99px;padding:14px 22px;font-weight:800;font-size:17px;min-height:54px;box-shadow:0 8px 20px rgba(88,99,41,.35);transition:transform .15s,background .2s}
+.go:active{transform:scale(.97)}
+.go:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:default}
+</style>
+<button class="ll" id="ll" type="button" aria-label="Littlelife: tap for a tip"></button>
+<div class="llb" id="llb" role="status" hidden></div>
+<footer class="foot" id="foot">
+  <div class="fin">
+    <div class="msg" id="msg"></div>
+    <button class="go" id="go" type="button">Start</button>
+  </div>
+</footer>
+
+<script>
+{
+const D = {"title": "How Much or How Many?", "date": "Intermediate lesson", "minutes": "5–7", "summary": "Today we talked about a party with soap soccer and played “wrong answers only”. We practiced How many (things we can count) and How much (things we can't count), there is / there are, and I have been to. We also described Baby Egg and learned the parts of an egg: shell, white and yolk.", "words": [["How many…?", "chairs, friends, rooms (we can count)"], ["How much…?", "water, juice, time (we can't count)"], ["There isn't a limit", "not “don't have a limit”"], ["There is / There are", "There is a door. There are 35 chairs."], ["I have been to…", "I have been to Mexico."], ["one foot → two feet", "not “two foots”"], ["shell", "the hard outside of an egg"], ["yolk", "the yellow part (Y-O-L-K)"], ["soap soccer", "soccer on a wet, soapy field"], ["What does it look like?", "It looks like an egg."]], "praise": ["Great job!", "Perfect!", "Nice work!", "You got it!", "Excellent!"], "mission": "Your mission: at the party this weekend, ask 3 real questions with How many or How much (for example: How many people are here?). Then tell your teacher the answers in a 60-second audio.", "retry": [], "tasks": [{"type": "notice", "q": "Look at the first word after How.", "pattern": "How many + things we count / How much + things we don't count", "examples": ["How many chairs are there?", "How much water do you drink?", "How many friends will come?"], "note": "Can you put a number before it (3 chairs)? Use How many. If not (water, juice, time), use How much.", "tip": "Tap each sentence and say it out loud."}, {"type": "choice", "q": "Which sounds more natural?", "ctx": "In class you said: 'How much pencils are there?'", "options": ["How many pencils are there?", "How much pencils are there?", "How many pencil is there?"], "answer": "How many pencils are there?", "tip": "Can you count pencils? 1, 2, 3...", "why": "Pencils are countable, so we say How many pencils.", "again": {"type": "choice", "q": "Which sounds more natural?", "ctx": "You ask a friend about drinks.", "options": ["How much juice do you drink?", "How many juice do you drink?", "How many juices you drink?"], "answer": "How much juice do you drink?", "tip": "Can you say “3 juices” about the liquid? Not really.", "why": "Juice (the liquid) is uncountable, so we say How much juice."}}, {"type": "pairs", "q": "Match the word and its meaning", "pairs": [["shell", "the hard outside of an egg"], ["yolk", "the yellow part of an egg"], ["feet", "more than one foot"], ["soap soccer", "soccer on a wet, slippery field"]], "tip": "Think about Baby Egg and the party!", "why": "shell, yolk and white are the parts of an egg. One foot, two feet."}, {"type": "type", "q": "Say it better. Write the natural sentence.", "ctx": "In class you said: 'I have visit Colombia.' (Use: been to)", "answer": "I have been to Colombia.", "accept": ["I have been to Colombia", "I've been to Colombia", "I have been to Colombia.", "I've been to Colombia.", "I have visited Colombia", "I have visited Colombia.", "I've visited Colombia", "I've visited Colombia."], "tip": "have + been to + place.", "why": "For travel experiences we say I have been to + country (or I have visited).", "again": {"type": "type", "q": "Say it better. Write the natural sentence.", "ctx": "Someone said: 'I have go to Mexico.' (Use: been to)", "answer": "I have been to Mexico.", "accept": ["I have been to Mexico", "I've been to Mexico", "I have been to Mexico.", "I've been to Mexico.", "I have visited Mexico", "I have visited Mexico.", "I've visited Mexico", "I've visited Mexico."], "tip": "Not “have go”. Use the word been.", "why": "have + been to + place = a travel experience."}}, {"type": "build", "q": "Build the sentence", "ctx": "In class you said: 'Don't have a limit.' Say it better.", "answer": "There isn't a limit to baby eggs", "extra": ["have", "much"], "tip": "Start with There.", "why": "To say something doesn't exist, we use There isn't / There aren't.", "again": {"type": "build", "q": "Build the sentence", "ctx": "Talk about the teacher's very small house.", "answer": "There is only one room in the house", "extra": ["have", "many"], "tip": "Start with There is.", "why": "There is + one thing. There are + many things."}}, {"type": "listen", "q": "Listen. What does the person mean?", "audio": "How many people're gonna be at the party? Hmm, not that many this year.", "options": ["Not a lot of people will go to the party this year.", "A lot of people will go to the party this year.", "Nobody knows about the party."], "answer": "Not a lot of people will go to the party this year.", "tip": "Listen to the answer: not that many.", "why": "“Not that many” means not a lot.", "again": {"type": "listen", "q": "Listen. What does the person mean?", "audio": "How much water d'you drink? Like, five liters a day.", "options": ["The person drinks five liters of water every day.", "The person drinks five glasses of water a week.", "The person doesn't drink water."], "answer": "The person drinks five liters of water every day.", "tip": "Listen for the number and the time: a day.", "why": "“Five liters a day” = every day, five liters."}}, {"type": "choice", "q": "Which message is best for a good friend?", "ctx": "You want to invite a friend to the party on Saturday.", "options": ["Hey! Soap soccer on Saturday, wanna come?", "Dear friend, I would like to formally invite you to an event.", "Please confirm your attendance at the event."], "answer": "Hey! Soap soccer on Saturday, wanna come?", "tip": "With friends we use short and relaxed messages.", "why": "“Wanna come?” is casual and friendly. The others sound like a company email.", "again": {"type": "choice", "q": "Which message is best for a teacher?", "ctx": "You want to invite your teacher to a school show.", "options": ["Hello! Would you like to come to our school show on Friday?", "Yo! Show Friday, come!", "Come to the show. Now."], "answer": "Hello! Would you like to come to our school show on Friday?", "tip": "With teachers, be friendly and polite.", "why": "“Would you like to…?” is a polite way to invite someone."}}, {"type": "stuck", "q": "You forget a word. What's the best thing to say?", "ctx": "You are talking about eggs. You want to say the yellow part inside, but the word is gone.", "options": ["It's the yellow part inside the egg. How do I say it?", "I don't know.", "(Change the topic.)"], "answer": "It's the yellow part inside the egg. How do I say it?", "tip": "Describe it with easy words, then ask for help.", "why": "Describe it and ask “How do I say it?”. The word is yolk (Y-O-L-K).", "again": {"type": "stuck", "q": "You can't find the word. What can you do?", "ctx": "You want to talk about the hard outside part of an egg, but you forget the word.", "options": ["It's like the hard part outside, that you crack. What's the word?", "Egg. Egg. Egg.", "(Stop talking and wait.)"], "answer": "It's like the hard part outside, that you crack. What's the word?", "tip": "Say what it is like and what you do with it.", "why": "Use “It's like…” and ask. The word is shell."}}, {"type": "choice", "q": "Complete the question", "ctx": "How much orange juice ___ drink in a week?", "options": ["do you", "you", "are you"], "answer": "do you", "tip": "Questions with drink, have, like need a helper word.", "why": "How much / How many + do you + verb: How much juice do you drink?", "again": {"type": "choice", "q": "Complete the question", "ctx": "How many chairs ___ have in your house?", "options": ["do you", "you", "are you"], "answer": "do you", "tip": "Have is a normal verb here. It needs a helper.", "why": "How many chairs do you have? (not “you have”)."}}, {"type": "free", "q": "Mini challenge: invent a creature (or describe Baby Egg). What does it look like? How many feet does it have? Where does it live?", "placeholder": "Write 3 key ideas here first...", "hint": "Then record a 60-second audio on WhatsApp and send it to your teacher.", "tip": "Start like this: It looks like a... It has two... There are..."}]};
+const LVL = /beginner|elementary|intermediate|advanced|upper|\b[ABC][12]\b/i.test(D.date||''); // nível não aparece para o aluno
+const $ = s => document.querySelector(s);
+const app = $('#app'), go = $('#go'), msg = $('#msg'), foot = $('#foot');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+let step = -1, stars = 0, answer = null, checked = false, xp = 0, combo = 0, bestCombo = 0;
+const gain = ok => { if(ok){ combo++; bestCombo=Math.max(bestCombo,combo); } else combo=0; const g = ok ? 10 + Math.min(Math.max(combo-1,0),3)*5 : 0; xp += g; const s=$('#score'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); return g; };
+const comboTxt = () => combo>=2 ? ` <span class="combo">🔥 Combo x${combo}</span>` : '';
+const Q = D.tasks.slice(); let total = Q.length, extras = 0;
+const MAXEX = 2, MAIN = D.tasks.length;
+const scored = t => !['free','notice'].includes(t.type);
+const choiceLike = t => ['choice','listen','stuck'].includes(t.type);
+function addExtra(t){
+  if (t._extra || extras >= MAXEX) return;
+  const v = Object.assign({}, t.again || t, {_extra:true, _of:t}); delete v.again;
+  if (v.type==='notice' || v.type==='free') return;
+  let at = Q.length; for (let i=Q.length-1;i>step;i--){ if(Q[i].type==='free'){ at=i; break; } }
+  Q.splice(at,0,v); extras++; total = Q.length;
+}
+function diffMark(user, nat){
+  const a = String(user).split(/\s+/).filter(Boolean), b = String(nat).split(/\s+/).filter(Boolean), n=norm;
+  const L = Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--) for(let j=b.length-1;j>=0;j--) L[i][j] = n(a[i])===n(b[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j],L[i][j+1]);
+  const keep = new Set(); let i=0,j=0; while(i<a.length&&j<b.length){ if(n(a[i])===n(b[j])){keep.add(j);i++;j++;} else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+  return b.map((w,k)=>keep.has(k)?esc(w):`<mark>${esc(w)}</mark>`).join(' ');
+}
+function recast(t){
+  const you = t.type==='pairs' ? '' : String(answer||'').trim();
+  if (!you) return `<span class="rc">Natural: <b>${esc(t.answer)}</b></span>`;
+  const nat = choiceLike(t) ? `<b>${esc(t.answer)}</b>` : `<b>${diffMark(you, t.answer)}</b>`;
+  return `<span class="rc">You: <s>${esc(you)}</s><br>Natural: ${nat}</span>`;
+}
+const spk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let VOICE=null;
+function pickVoice(){ try{ const v=speechSynthesis.getVoices(); VOICE=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }catch(e){} }
+const TTS=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+if(TTS){ pickVoice(); try{ speechSynthesis.addEventListener('voiceschanged',pickVoice); }catch(e){} }
+function say(t,onfail){
+  if(!TTS){ if(onfail) onfail(); return; }
+  try{
+    if(!VOICE) pickVoice();
+    const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; if(VOICE) u.voice=VOICE;
+    let started=false; u.onstart=()=>{started=true;}; u.onerror=()=>{ if(!started&&onfail) onfail(); };
+    const busy = speechSynthesis.speaking||speechSynthesis.pending;
+    if (busy){ speechSynthesis.cancel(); setTimeout(()=>speechSynthesis.speak(u),80); }
+    else speechSynthesis.speak(u);   // same tap: Android/iPhone only play speech started by a touch
+    try{ speechSynthesis.resume(); }catch(e){}
+    if(onfail) setTimeout(()=>{ if(!started&&!speechSynthesis.speaking) onfail(); },2500);
+  }catch(e){ if(onfail) onfail(); }
+}
+
+const LL = {"feliz": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M170,118 Q194,100 196,72\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"196\" cy=\"72\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"80\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"83\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"124\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"127\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M84,126 Q102,146 120,126\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "quase": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"80\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"83\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"124\" cy=\"95\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"127\" cy=\"90\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M66,74 L90,68\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M138,74 L114,68\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M80,136 q7,-7 14,0 q7,7 14,0 q7,-7 14,0\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M160,40 C166,52 170,58 166,64 C162,70 152,68 152,60 C152,54 156,48 160,40 Z\" fill=\"#BFD3D6\" stroke=\"#586329\" stroke-width=\"3\"/><path d=\"M170,116 Q200,92 170,52\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"170\" cy=\"52\" r=\"8\" fill=\"#586329\"/></svg>", "medalha": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M34,122 Q8,98 10,64\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"64\" r=\"8\" fill=\"#586329\"/><path d=\"M170,114 Q196,92 196,60\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"196\" cy=\"60\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M68,100 Q80,82 92,100\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M112,100 Q124,82 136,100\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M82,120 Q102,162 122,120 Q102,128 82,120 Z\" fill=\"#2A2F12\" stroke=\"#2A2F12\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M92,136 Q102,146 112,136 Q102,130 92,136 Z\" fill=\"#C96B5B\"/><path d=\"M78,146 L100,174\" fill=\"none\" stroke=\"#586329\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M126,146 L104,174\" fill=\"none\" stroke=\"#586329\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"102\" cy=\"184\" r=\"16\" fill=\"#D9A93B\" stroke=\"#2A2F12\" stroke-width=\"3\"/><path d=\"M102,176 Q102,184 110,184 Q102,184 102,192 Q102,184 94,184 Q102,184 102,176 Z\" fill=\"#FFF1E4\"/><path d=\"M20,30 Q20,40 30,40 Q20,40 20,50 Q20,40 10,40 Q20,40 20,30 Z\" fill=\"#586329\"/><path d=\"M186,22 Q186,30 194,30 Q186,30 186,38 Q186,30 178,30 Q186,30 186,22 Z\" fill=\"#586329\"/><path d=\"M192,144 Q192,150 198,150 Q192,150 192,156 Q192,150 186,150 Q192,150 192,144 Z\" fill=\"#586329\"/></svg>", "pensando": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-10 -20 220 270\"><path d=\"M36,130 Q14,146 14,166\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"166\" r=\"8\" fill=\"#586329\"/><path d=\"M108,18 C152,18 178,52 176,96 C174,140 140,176 96,214 C84,224 70,226 66,212 C58,180 30,150 28,104 C26,54 62,18 108,18 Z\" fill=\"#A8AC57\" stroke=\"#586329\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M64,48 C76,34 92,28 106,28\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"85\" cy=\"89\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"88\" cy=\"84\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"129\" cy=\"89\" rx=\"8\" ry=\"12\" fill=\"#2A2F12\"/><circle cx=\"132\" cy=\"84\" r=\"3\" fill=\"#FFF1E4\"/><ellipse cx=\"62\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><ellipse cx=\"142\" cy=\"122\" rx=\"10\" ry=\"6\" fill=\"#8E9244\" opacity=\".75\"/><path d=\"M92,132 Q104,126 114,132\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M114,72 L136,66\" fill=\"none\" stroke=\"#2A2F12\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"160\" cy=\"44\" r=\"5\" fill=\"#586329\"/><circle cx=\"174\" cy=\"24\" r=\"7\" fill=\"#586329\"/><circle cx=\"192\" cy=\"0\" r=\"10\" fill=\"#586329\"/><path d=\"M168,124 Q176,166 124,152\" fill=\"none\" stroke=\"#586329\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"124\" cy=\"152\" r=\"8\" fill=\"#586329\"/></svg>"};
+const ll = $('#ll'), llb = $('#llb');
+const llSet = (face, anim) => { ll.innerHTML = LL[face]; if(anim){ ll.classList.remove('hop','wob'); void ll.offsetWidth; ll.classList.add(anim); } };
+const llSay = html => { llb.innerHTML = '<button class="x" type="button" aria-label="Close">×</button>' + html; llb.hidden = false; llb.querySelector('.x').onclick = e => { e.stopPropagation(); llHide(); }; };
+const llHide = () => { llb.hidden = true; };
+llb.onclick = llHide;
+document.addEventListener('pointerdown', e => { if(!llb.hidden && !llb.contains(e.target) && !ll.contains(e.target)) llHide(); }, true);
+const fh = () => document.documentElement.style.setProperty('--fh', foot.offsetHeight + 'px');
+try{ new ResizeObserver(fh).observe(foot); }catch(e){} fh();
+ll.onclick = () => {
+  if (!llb.hidden){ llHide(); return; }
+  const t = Q[step];
+  if (!t){ llSet('feliz','hop'); llSay(step<0 ? '<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>' : '<p><b>You did it!</b></p><p>Copy your result and send it to your teacher.</p>'); return; }
+  if (checked && t.why){ llSet('feliz','hop'); llSay(`<p><b>Why?</b></p><p>${esc(t.why)}</p>`); return; }
+  llSet('pensando','wob');
+  llSay(`<p><b>Tip</b></p><p>${esc(t.tip||'Read it again slowly. You can do it!')}</p>`);
+};
+function setFoot(state, text, btn, enabled){ if(state==='ok') llSet('feliz','hop'); else if(state==='bad') llSet('quase','wob'); foot.className='foot'+(state?' '+state:''); msg.innerHTML=text||''; go.textContent=btn; go.disabled=!enabled; }
+function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $('#score').textContent = xp+' XP'; }
+
+function intro(){
+  app.innerHTML = `<div class="hero"><p class="kicker">${LVL?'':esc(D.date)+' · '}Your lesson</p><h1>${esc(D.title)}</h1>
+  <div class="tags"><span>⏱ ${esc(D.minutes)} min</span><span>✏️ ${MAIN} tasks</span><span>⭐ XP & medals</span></div></div>
+  <h3 class="sec">From our class</h3><div class="card"><p style="margin:0">${esc(D.summary)}</p></div>
+  <h3 class="sec">Key words</h3><ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul>`;
+  setFoot('', `${MAIN} quick tasks`, 'Start', true); llSet('feliz'); setTimeout(()=>{ llSet('feliz','hop'); llSay('<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>'); },600);
+}
+
+function render(){
+  const t = Q[step]; answer = null; checked = false; progress(); llHide(); llSet('feliz');
+  const num = Q.slice(0,step+1).filter(x=>!x._extra).length;
+  let h = t._extra ? `<p class="kicker">Extra question</p><span class="badge ex">⭐ Try it again</span><h2>${esc(t.q)}</h2>`
+    : `<p class="kicker">Task ${num} of ${MAIN}</p>${t.type==='stuck'?'<span class="badge">🛟 Stuck? Say it!</span>':t.type==='notice'?'<span class="badge">👀 Notice it</span>':''}<h2>${esc(t.q)}</h2>`;
+  if (t.ctx) h += `<div class="ctx">${esc(t.ctx)}</div>`;
+  if (t.type==='listen') h += `<button class="speak" id="sp" type="button">${spk} Listen</button>`;
+  if (choiceLike(t)){
+    h += `<div class="opts">${shuffle(t.options).map(o=>`<button class="opt" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  } else if (t.type==='build'){
+    h += `<div class="slot" id="slot"></div><div class="bank" id="bank">${shuffle(t.answer.split(' ').concat(t.extra||[])).map((w,i)=>`<button class="chip" type="button" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
+  } else if (t.type==='type'){
+    h += `<input class="type" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer">`;
+  } else if (t.type==='pairs'){
+    const L=shuffle(t.pairs.map(p=>p[0])), R=shuffle(t.pairs.map(p=>p[1]));
+    h += `<div class="pairs">${L.map((l,i)=>`<button class="chip" type="button" data-s="l" data-v="${esc(l)}">${esc(l)}</button><button class="chip" type="button" data-s="r" data-v="${esc(R[i])}">${esc(R[i])}</button>`).join('')}</div>`;
+  } else if (t.type==='notice'){
+    h += `<div class="notice"><div class="pat">${esc(t.pattern||'')}</div>${(t.examples||[]).map(e=>`<button class="ex" type="button" data-say="${esc(e)}"><i>${spk}</i>${esc(e)}</button>`).join('')}${t.note?`<div class="note">${esc(t.note)}</div>`:''}</div><p class="hint">Tap a sentence to hear it. No points here: just look and listen.</p>`;
+  } else if (t.type==='free'){
+    h += `<textarea id="fr" placeholder="${esc(t.placeholder||'')}"></textarea><p class="hint">${esc(t.hint||'No right or wrong here. Write what is true for you.')} Write 3 sentences for +15 XP.</p>`;
+  }
+  app.innerHTML = h; window.scrollTo(0,0);
+  setFoot('', '', t.type==='free'?'Finish':t.type==='notice'?'Got it':'Check', t.type==='free'||t.type==='notice');
+  bind(t);
+}
+
+function bind(t){
+  if (t.type==='listen') $('#sp').onclick = () => say(t.audio, () => { if(!$('#nosound')){ $('#sp').insertAdjacentHTML('afterend', `<div class="ctx" id="nosound">No sound? Turn up the volume and turn off silent mode. Or read it: <b>${esc(t.audio)}</b></div>`); } });
+  if (t.type==='notice') app.querySelectorAll('.ex').forEach(b => b.onclick = () => say(b.dataset.say, () => { if(!$('#nosound')) app.querySelector('.notice').insertAdjacentHTML('afterend', '<div class="ctx" id="nosound" style="margin-top:12px">No sound? Turn up the volume and turn off silent mode. You can also read the sentences.</div>'); }));
+  if (choiceLike(t)){
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if(checked) return; app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); answer=b.dataset.v; go.disabled=false; });
+  }
+  if (t.type==='build'){
+    const slot=$('#slot'), bank=$('#bank');
+    app.querySelectorAll('.chip').forEach(c => c.onclick = () => { if(checked) return; (c.parentNode===bank?slot:bank).appendChild(c); answer=[...slot.children].map(x=>x.textContent).join(' '); go.disabled=!slot.children.length; });
+  }
+  if (t.type==='type'){ const i=$('#ty'); i.oninput=()=>{answer=i.value; go.disabled=!i.value.trim();}; i.onkeydown=e=>{ if(e.key==='Enter' && !go.disabled) go.click(); }; i.focus(); }
+  if (t.type==='pairs'){
+    let pick=null, left=t.pairs.length, miss=0; go.textContent='Continue';
+    app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+      if (!pick || pick.dataset.s===c.dataset.s){ if(pick) pick.classList.remove('sel'); pick=c; c.classList.add('sel'); say(c.dataset.v); return; }
+      const [l,r] = pick.dataset.s==='l'?[pick,c]:[c,pick];
+      if (t.pairs.some(p=>p[0]===l.dataset.v && p[1]===r.dataset.v)){ say(c.dataset.v); l.classList.add('done'); r.classList.add('done'); pick.classList.remove('sel'); pick=null; if(--left===0){ if(!t._extra) stars++; else if(t._of) t._of._fixed=true; const g=gain(miss===0); xp += miss===0?0:5; progress(); checked=true; setFoot('ok',`Great job! All pairs matched. +${miss===0?g:5} XP`+(miss===0?comboTxt():''),'Continue',true);} }
+      else { miss++; [l,r].forEach(x=>{x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');}); pick.classList.remove('sel'); pick=null; }
+    });
+  }
+  if (t.type==='free'){ const f=$('#fr'); f.oninput=()=>{ answer=f.value; }; }
+}
+
+function check(){
+  const t = Q[step]; checked = true;
+  const good = t.type==='type' ? (t.accept||[t.answer]).some(a=>norm(a)===norm(answer)) : norm(answer)===norm(t.answer);
+  if (choiceLike(t)) app.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.v===t.answer) b.classList.add('right'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
+  if (good){ if(t._extra){ if(t._of) t._of._fixed=true; } else stars++; const g=gain(true); progress(); say(t.answer); setFoot('ok', (t._extra?'You fixed it! ':pick(D.praise)) + ` +${g} XP` + comboTxt() + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
+  else if (t._extra){ combo=0; progress(); setFoot('bad', `Good try! No points lost.` + recast(t) + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
+  else { gain(false); progress(); D.retry.push(t); addExtra(t); setFoot('bad', `Almost! Let's say it naturally:` + recast(t) + (t.why?`<small>${esc(t.why)}</small>`:'') + (extras&&Q.some(x=>x._of===t)?'<small>⭐ This one comes back at the end.</small>':''), 'Got it', true); }
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function finish(){
+  const fr = $('#fr') ? $('#fr').value.trim() : '';
+  const lines = fr.split(/[\n.!?]+/).filter(s=>s.trim().split(/\s+/).length>=3).length;
+  const bonus = lines>=3 ? 15 : 0; xp += bonus;
+  step = total; progress();
+  const max = D.tasks.filter(scored).length, pct = Math.round(stars/max*100);
+  const medal = pct>=90?['🥇','Gold']:pct>=70?['🥈','Silver']:['🥉','Bronze'];
+  let streak=1, done=1;
+  try{
+    const day=d=>d.toISOString().slice(0,10), today=day(new Date());
+    const days=JSON.parse(localStorage.getItem('rle-days')||'[]'); if(!days.includes(today)) days.push(today);
+    localStorage.setItem('rle-days',JSON.stringify(days.slice(-60)));
+    done=(+localStorage.getItem('rle-done')||0)+1; localStorage.setItem('rle-done',done);
+    const d=new Date(); streak=0; while(days.includes(day(d))){ streak++; d.setDate(d.getDate()-1); }
+  }catch(e){}
+  app.innerHTML = `<p class="kicker">Lesson complete</p><h1>${pct>=80?'Excellent work!':pct>=50?'Good job!':'Nice try, keep going!'}</h1>
+  <div class="card" style="text-align:center"><div class="bigll">${LL.medalha.replace("#D9A93B", medal[1]==="Gold"?"#D9A93B":medal[1]==="Silver"?"#BFC3C9":"#C98A4B")}</div><div style="font-size:40px;line-height:1">${medal[0]}</div>
+  <p class="xp">${xp} XP</p>
+  <p style="margin:0 0 12px;color:var(--muted);font-weight:600">${medal[1]} medal · ${stars} / ${max} correct</p>
+  <div class="stats"><span>🔥<b>${bestCombo}</b>best combo</span><span>📅<b>${streak}</b>day streak</span><span>📚<b>${done}</b>lessons done</span></div></div>
+  ${bonus?`<p class="hint" style="text-align:center">✍️ Writing bonus: +${bonus} XP</p>`:''}
+  <h3 class="sec">Your mission</h3><div class="card"><p style="margin:0">${esc(D.mission)}</p></div>
+  ${D.retry.length?`<h3 class="sec">Review these</h3><div class="card"><ul style="margin:0;padding-left:20px">${D.retry.map(t=>`<li>${esc(t.answer)}${t._fixed?' <span class="fixed">✓ fixed</span>':''}</li>`).join('')}</ul></div>`:''}
+  <div id="rank"></div>
+  <p class="hint" id="cp"></p>`;
+  if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
+  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer+(t._fixed?' ✓':'')).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  setFoot('', 'Send your result to your teacher', 'Copy result', true); llHide(); llSet('medalha','hop'); ll.style.display='none';
+  go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
+}
+
+go.onclick = () => {
+  const t = Q[step];
+  if (step===-1){ step=0; render(); return; }
+  if (t.type==='free'){ finish(); return; }
+  if (t.type==='pairs' || t.type==='notice' || checked){ step++; render(); return; }
+  check();
+};
+intro();
+}
+</script>
+<script src="../rank.js"></script>
+</body>
+</html>
