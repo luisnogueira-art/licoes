@@ -100,6 +100,19 @@ input.type:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px light-dark(rgb
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .stats span{background:var(--tint);border-radius:18px;padding:12px 6px;font-size:12px;font-weight:600;color:var(--muted)}
 .stats b{display:block;font-size:24px;color:var(--ink);font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--olive);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;margin:0 0 10px}
+.badge.ex{background:linear-gradient(90deg,#c98a1b,#d9a93b)}
+.notice{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.notice .pat{background:linear-gradient(140deg,#586329,#7a8436);color:#fff;padding:18px;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.notice .ex{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:13px 16px;font-size:17px;font-weight:600;min-height:52px;position:relative}
+.notice .ex+.ex::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}
+.notice .ex i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--oliveInk);display:grid;place-items:center}
+.notice .ex i svg{width:18px;height:18px}
+.notice .note{padding:12px 16px 16px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+.rc{display:block;margin-top:6px;font-weight:600;font-size:15px;line-height:1.45}
+.rc s{opacity:.75}
+.rc mark{background:light-dark(rgba(168,172,87,.45),rgba(168,172,87,.35));color:inherit;border-radius:6px;padding:0 3px}
+.fixed{color:var(--oliveInk);font-weight:800}
 .xp{margin:6px 0 0;font-size:44px;font-weight:800;color:var(--oliveInk);letter-spacing:-.02em;line-height:1.1}
 body .rle-sheet{background:var(--solid);border-radius:28px;border:1px solid var(--line)}
 body .rle-ov{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -161,7 +174,30 @@ const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Mat
 let step = -1, stars = 0, answer = null, checked = false, xp = 0, combo = 0, bestCombo = 0;
 const gain = ok => { if(ok){ combo++; bestCombo=Math.max(bestCombo,combo); } else combo=0; const g = ok ? 10 + Math.min(Math.max(combo-1,0),3)*5 : 0; xp += g; const s=$('#score'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); return g; };
 const comboTxt = () => combo>=2 ? ` <span class="combo">🔥 Combo x${combo}</span>` : '';
-const total = D.tasks.length;
+const Q = D.tasks.slice(); let total = Q.length, extras = 0;
+const MAXEX = 3, MAIN = D.tasks.length;
+const scored = t => !['free','notice'].includes(t.type);
+const choiceLike = t => ['choice','listen','stuck'].includes(t.type);
+function addExtra(t){
+  if (t._extra || extras >= MAXEX) return;
+  const v = Object.assign({}, t.again || t, {_extra:true, _of:t}); delete v.again;
+  if (v.type==='notice' || v.type==='free') return;
+  let at = Q.length; for (let i=Q.length-1;i>step;i--){ if(Q[i].type==='free'){ at=i; break; } }
+  Q.splice(at,0,v); extras++; total = Q.length;
+}
+function diffMark(user, nat){
+  const a = String(user).split(/\s+/).filter(Boolean), b = String(nat).split(/\s+/).filter(Boolean), n=norm;
+  const L = Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--) for(let j=b.length-1;j>=0;j--) L[i][j] = n(a[i])===n(b[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j],L[i][j+1]);
+  const keep = new Set(); let i=0,j=0; while(i<a.length&&j<b.length){ if(n(a[i])===n(b[j])){keep.add(j);i++;j++;} else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+  return b.map((w,k)=>keep.has(k)?esc(w):`<mark>${esc(w)}</mark>`).join(' ');
+}
+function recast(t){
+  const you = t.type==='pairs' ? '' : String(answer||'').trim();
+  if (!you) return `<span class="rc">Natural: <b>${esc(t.answer)}</b></span>`;
+  const nat = choiceLike(t) ? `<b>${esc(t.answer)}</b>` : `<b>${diffMark(you, t.answer)}</b>`;
+  return `<span class="rc">You: <s>${esc(you)}</s><br>Natural: ${nat}</span>`;
+}
 const spk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
 let VOICE=null;
@@ -192,7 +228,7 @@ const fh = () => document.documentElement.style.setProperty('--fh', foot.offsetH
 try{ new ResizeObserver(fh).observe(foot); }catch(e){} fh();
 ll.onclick = () => {
   if (!llb.hidden){ llHide(); return; }
-  const t = D.tasks[step];
+  const t = Q[step];
   if (!t){ llSet('feliz','hop'); llSay(step<0 ? '<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>' : '<p><b>You did it!</b></p><p>Copy your result and send it to your teacher.</p>'); return; }
   if (checked && t.why){ llSet('feliz','hop'); llSay(`<p><b>Why?</b></p><p>${esc(t.why)}</p>`); return; }
   llSet('pensando','wob');
@@ -203,18 +239,20 @@ function progress(){ $('#prog').style.width = Math.max(0,step)/total*100+'%'; $(
 
 function intro(){
   app.innerHTML = `<div class="hero"><p class="kicker">${LVL?'':esc(D.date)+' · '}Your lesson</p><h1>${esc(D.title)}</h1>
-  <div class="tags"><span>⏱ ${esc(D.minutes)} min</span><span>✏️ ${total} tasks</span><span>⭐ XP & medals</span></div></div>
+  <div class="tags"><span>⏱ ${esc(D.minutes)} min</span><span>✏️ ${MAIN} tasks</span><span>⭐ XP & medals</span></div></div>
   <h3 class="sec">From our class</h3><div class="card"><p style="margin:0">${esc(D.summary)}</p></div>
   <h3 class="sec">Key words</h3><ul class="words">${D.words.map(w=>`<li><b>${esc(w[0])}</b>${esc(w[1])}</li>`).join('')}</ul>`;
-  setFoot('', `${total} quick tasks`, 'Start', true); llSet('feliz'); setTimeout(()=>{ llSet('feliz','hop'); llSay('<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>'); },600);
+  setFoot('', `${MAIN} quick tasks`, 'Start', true); llSet('feliz'); setTimeout(()=>{ llSet('feliz','hop'); llSay('<p><b>Hi, I\'m Littlelife!</b></p><p>Stuck on a task? Tap me and I\'ll give you a tip.</p>'); },600);
 }
 
 function render(){
-  const t = D.tasks[step]; answer = null; checked = false; progress(); llHide(); llSet('feliz');
-  let h = `<p class="kicker">Task ${step+1} of ${total}</p><h2>${esc(t.q)}</h2>`;
+  const t = Q[step]; answer = null; checked = false; progress(); llHide(); llSet('feliz');
+  const num = Q.slice(0,step+1).filter(x=>!x._extra).length;
+  let h = t._extra ? `<p class="kicker">Extra question</p><span class="badge ex">⭐ Try it again</span><h2>${esc(t.q)}</h2>`
+    : `<p class="kicker">Task ${num} of ${MAIN}</p>${t.type==='stuck'?'<span class="badge">🛟 Stuck? Say it!</span>':t.type==='notice'?'<span class="badge">👀 Notice it</span>':''}<h2>${esc(t.q)}</h2>`;
   if (t.ctx) h += `<div class="ctx">${esc(t.ctx)}</div>`;
   if (t.type==='listen') h += `<button class="speak" id="sp" type="button">${spk} Listen</button>`;
-  if (t.type==='choice' || t.type==='listen'){
+  if (choiceLike(t)){
     h += `<div class="opts">${shuffle(t.options).map(o=>`<button class="opt" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   } else if (t.type==='build'){
     h += `<div class="slot" id="slot"></div><div class="bank" id="bank">${shuffle(t.answer.split(' ').concat(t.extra||[])).map((w,i)=>`<button class="chip" type="button" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
@@ -223,17 +261,20 @@ function render(){
   } else if (t.type==='pairs'){
     const L=shuffle(t.pairs.map(p=>p[0])), R=shuffle(t.pairs.map(p=>p[1]));
     h += `<div class="pairs">${L.map((l,i)=>`<button class="chip" type="button" data-s="l" data-v="${esc(l)}">${esc(l)}</button><button class="chip" type="button" data-s="r" data-v="${esc(R[i])}">${esc(R[i])}</button>`).join('')}</div>`;
+  } else if (t.type==='notice'){
+    h += `<div class="notice"><div class="pat">${esc(t.pattern||'')}</div>${(t.examples||[]).map(e=>`<button class="ex" type="button" data-say="${esc(e)}"><i>${spk}</i>${esc(e)}</button>`).join('')}${t.note?`<div class="note">${esc(t.note)}</div>`:''}</div><p class="hint">Tap a sentence to hear it. No points here: just look and listen.</p>`;
   } else if (t.type==='free'){
     h += `<textarea id="fr" placeholder="${esc(t.placeholder||'')}"></textarea><p class="hint">${esc(t.hint||'No right or wrong here. Write what is true for you.')} Write 3 sentences for +15 XP.</p>`;
   }
   app.innerHTML = h; window.scrollTo(0,0);
-  setFoot('', '', t.type==='free'?'Finish':'Check', t.type==='free');
+  setFoot('', '', t.type==='free'?'Finish':t.type==='notice'?'Got it':'Check', t.type==='free'||t.type==='notice');
   bind(t);
 }
 
 function bind(t){
   if (t.type==='listen') $('#sp').onclick = () => say(t.audio, () => { if(!$('#nosound')){ $('#sp').insertAdjacentHTML('afterend', `<div class="ctx" id="nosound">No sound? Turn up the volume and turn off silent mode. Or read it: <b>${esc(t.audio)}</b></div>`); } });
-  if (t.type==='choice' || t.type==='listen'){
+  if (t.type==='notice') app.querySelectorAll('.ex').forEach(b => b.onclick = () => say(b.dataset.say));
+  if (choiceLike(t)){
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if(checked) return; app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); answer=b.dataset.v; go.disabled=false; });
   }
   if (t.type==='build'){
@@ -246,7 +287,7 @@ function bind(t){
     app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
       if (!pick || pick.dataset.s===c.dataset.s){ if(pick) pick.classList.remove('sel'); pick=c; c.classList.add('sel'); say(c.dataset.v); return; }
       const [l,r] = pick.dataset.s==='l'?[pick,c]:[c,pick];
-      if (t.pairs.some(p=>p[0]===l.dataset.v && p[1]===r.dataset.v)){ say(c.dataset.v); l.classList.add('done'); r.classList.add('done'); pick.classList.remove('sel'); pick=null; if(--left===0){ stars++; const g=gain(miss===0); xp += miss===0?0:5; progress(); checked=true; setFoot('ok',`Great job! All pairs matched. +${miss===0?g:5} XP`+(miss===0?comboTxt():''),'Continue',true);} }
+      if (t.pairs.some(p=>p[0]===l.dataset.v && p[1]===r.dataset.v)){ say(c.dataset.v); l.classList.add('done'); r.classList.add('done'); pick.classList.remove('sel'); pick=null; if(--left===0){ if(!t._extra) stars++; else if(t._of) t._of._fixed=true; const g=gain(miss===0); xp += miss===0?0:5; progress(); checked=true; setFoot('ok',`Great job! All pairs matched. +${miss===0?g:5} XP`+(miss===0?comboTxt():''),'Continue',true);} }
       else { miss++; [l,r].forEach(x=>{x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');}); pick.classList.remove('sel'); pick=null; }
     });
   }
@@ -254,11 +295,12 @@ function bind(t){
 }
 
 function check(){
-  const t = D.tasks[step]; checked = true;
+  const t = Q[step]; checked = true;
   const good = t.type==='type' ? (t.accept||[t.answer]).some(a=>norm(a)===norm(answer)) : norm(answer)===norm(t.answer);
-  if (t.type==='choice' || t.type==='listen') app.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.v===t.answer) b.classList.add('right'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
-  if (good){ stars++; const g=gain(true); progress(); say(t.answer); setFoot('ok', pick(D.praise) + ` +${g} XP` + comboTxt() + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
-  else { gain(false); progress(); D.retry.push(t); setFoot('bad', `Almost! Correct answer: ${esc(t.answer)}` + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
+  if (choiceLike(t)) app.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.v===t.answer) b.classList.add('right'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
+  if (good){ if(t._extra){ if(t._of) t._of._fixed=true; } else stars++; const g=gain(true); progress(); say(t.answer); setFoot('ok', (t._extra?'You fixed it! ':pick(D.praise)) + ` +${g} XP` + comboTxt() + (t.why?`<small>${esc(t.why)}</small>`:''), 'Continue', true); }
+  else if (t._extra){ combo=0; progress(); setFoot('bad', `Good try! No points lost.` + recast(t) + (t.why?`<small>${esc(t.why)}</small>`:''), 'Got it', true); }
+  else { gain(false); progress(); D.retry.push(t); addExtra(t); setFoot('bad', `Almost! Let's say it naturally:` + recast(t) + (t.why?`<small>${esc(t.why)}</small>`:'') + (extras&&Q.some(x=>x._of===t)?'<small>⭐ This one comes back at the end.</small>':''), 'Got it', true); }
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
@@ -267,7 +309,7 @@ function finish(){
   const lines = fr.split(/[\n.!?]+/).filter(s=>s.trim().split(/\s+/).length>=3).length;
   const bonus = lines>=3 ? 15 : 0; xp += bonus;
   step = total; progress();
-  const max = total - 1, pct = Math.round(stars/max*100);
+  const max = D.tasks.filter(scored).length, pct = Math.round(stars/max*100);
   const medal = pct>=90?['🥇','Gold']:pct>=70?['🥈','Silver']:['🥉','Bronze'];
   let streak=1, done=1;
   try{
@@ -284,20 +326,20 @@ function finish(){
   <div class="stats"><span>🔥<b>${bestCombo}</b>best combo</span><span>📅<b>${streak}</b>day streak</span><span>📚<b>${done}</b>lessons done</span></div></div>
   ${bonus?`<p class="hint" style="text-align:center">✍️ Writing bonus: +${bonus} XP</p>`:''}
   <h3 class="sec">Your mission</h3><div class="card"><p style="margin:0">${esc(D.mission)}</p></div>
-  ${D.retry.length?`<h3 class="sec">Review these</h3><div class="card"><ul style="margin:0;padding-left:20px">${D.retry.map(t=>`<li>${esc(t.answer)}</li>`).join('')}</ul></div>`:''}
+  ${D.retry.length?`<h3 class="sec">Review these</h3><div class="card"><ul style="margin:0;padding-left:20px">${D.retry.map(t=>`<li>${esc(t.answer)}${t._fixed?' <span class="fixed">✓ fixed</span>':''}</li>`).join('')}</ul></div>`:''}
   <div id="rank"></div>
   <p class="hint" id="cp"></p>`;
   if (window.rleRank) rleRank($('#rank'), {lesson: location.pathname.split('/').filter(Boolean).pop()||'lesson', title: D.title, xp, stars, max});
-  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
+  const report = `${D.title}${LVL?'':' ('+D.date+')'}\n${medal[0]} ${xp} XP · ${stars}/${max} correct · best combo ${bestCombo} · ${streak}-day streak\n${D.retry.length?'Review: '+D.retry.map(t=>t.answer+(t._fixed?' ✓':'')).join(' | ')+'\n':''}${fr?'My sentences:\n'+fr:''}`;
   setFoot('', 'Send your result to your teacher', 'Copy result', true); llHide(); llSet('medalha','hop'); ll.style.display='none';
   go.onclick = async () => { try{ await navigator.clipboard.writeText(report); $('#cp').textContent='Copied! Paste it in WhatsApp for your teacher.'; }catch(e){ $('#cp').textContent=report; } };
 }
 
 go.onclick = () => {
-  const t = D.tasks[step];
+  const t = Q[step];
   if (step===-1){ step=0; render(); return; }
   if (t.type==='free'){ finish(); return; }
-  if (t.type==='pairs' || checked){ step++; render(); return; }
+  if (t.type==='pairs' || t.type==='notice' || checked){ step++; render(); return; }
   check();
 };
 intro();
