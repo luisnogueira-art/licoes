@@ -57,7 +57,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const P=new URLSearchParams(location.search), slug=(P.get('l')||'').replace(/[^a-z0-9-]/gi,'');
 const nice=s=>s.replace(/-\d{4}$/,'').split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
 const dateOf=s=>{const m=s.match(/-(\d{2})(\d{2})$/);return m?{k:m[2]+m[1],t:m[1]+'/'+m[2]}:{k:'0000',t:'Sem data'}};
-const TYPES={choice:'Múltipla escolha',pairs:'Ligar pares',listen:'Ouvir e escolher',type:'Escrever a resposta',build:'Montar a frase',free:'Produção livre'};
+const TYPES={choice:'Múltipla escolha',pairs:'Ligar pares',listen:'Ouvir e escolher',type:'Escrever a resposta',build:'Montar a frase',free:'Produção livre',stuck:'Travou? (estratégia)',notice:'Observe (sem nota)'};
 const SITE='https://licoes.reallifeenglishschool.com/';
 const link=s=>SITE+s+'/';
 const first=s=>nice(s).split(' ')[0];
@@ -95,13 +95,15 @@ function task(t,i){
   else if(t.type==='type'){h+='<div class="ans">'+esc(t.answer)+'</div>';if(t.accept&&t.accept.length)h+='<div class="muted">Também aceita: '+t.accept.map(esc).join(' · ')+'</div>'}
   else if(t.type==='build'){h+='<div class="ans">'+esc(t.answer)+'</div>';if(t.extra&&t.extra.length)h+='<div class="muted">Palavras extras (distratores): '+t.extra.map(esc).join(', ')+'</div>'}
   else if(t.type==='free')h+='<div class="muted">Resposta livre (bônus de escrita). Exemplo mostrado ao aluno:</div><div class="ctx" style="white-space:pre-line">'+esc(t.placeholder)+'</div>';
+  else if(t.type==='notice')h+='<div class="ans">'+esc(t.pattern||'')+'</div><ul class="o">'+(t.examples||[]).map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>'+(t.note?'<div class="muted">'+esc(t.note)+'</div>':'');
+  if(t.again){const a=t.again;h+='<div class="why"><b>Pergunta extra (volta no fim se errar):</b> '+esc(a.q)+(a.ctx?' | '+esc(a.ctx):'')+(a.audio?' | áudio: '+esc(a.audio):'')+'<br>✓ '+esc(a.answer||'')+'</div>'}
   if(t.hint)h+='<div class="why"><b>Dica:</b> '+esc(t.hint)+'</div>';
   if(t.why)h+='<div class="why"><b>Explicação:</b> '+esc(t.why)+'</div>';
   return h+'</div>';
 }
 function asText(D){
-  const L=['📘 '+D.title,''];D.tasks.forEach((t,i)=>{let a=t.answer||'';if(t.type==='pairs')a=t.pairs.map(p=>p[0]+' = '+p[1]).join('; ');if(t.type==='free')a='(livre)';
-    L.push((i+1)+'. '+t.q+(t.ctx?' | '+t.ctx:'')+(t.audio?' | áudio: '+t.audio:''));if(t.options)L.push('   opções: '+t.options.join(' / '));L.push('   ✓ '+a);if(t.why)L.push('   '+t.why)});
+  const L=['📘 '+D.title,''];D.tasks.forEach((t,i)=>{let a=t.answer||'';if(t.type==='pairs')a=t.pairs.map(p=>p[0]+' = '+p[1]).join('; ');if(t.type==='free')a='(livre)';if(t.type==='notice')a=(t.pattern||'')+' (sem nota)';
+    L.push((i+1)+'. '+t.q+(t.ctx?' | '+t.ctx:'')+(t.audio?' | áudio: '+t.audio:''));if(t.options)L.push('   opções: '+t.options.join(' / '));L.push('   ✓ '+a);if(t.again)L.push('   extra: '+t.again.q+(t.again.ctx?' | '+t.again.ctx:'')+' ✓ '+t.again.answer);if(t.why)L.push('   '+t.why)});
   L.push('','Missão: '+D.mission);return L.join('\n');
 }
 async function show(){

@@ -46,7 +46,7 @@ window.RLE_RANK_URL = 'https://script.google.com/macros/s/AKfycbwgG4vajZRg3m1zJP
 
   async function send(n, r) {
     await fetch(window.RLE_RANK_URL, { method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'},
-      body: JSON.stringify({ nick: n, lesson: r.lesson, xp: r.xp, stars: r.stars, max: r.max }) });
+      body: JSON.stringify({ nick: n, lesson: r.lesson, xp: r.xp, stars: r.stars, max: r.max, anon: !!r.anon }) });
   }
 
   /* 2. At the end: send automatically if we know the name; otherwise ask for it here. */
@@ -80,6 +80,6 @@ window.RLE_RANK_URL = 'https://script.google.com/macros/s/AKfycbwgG4vajZRg3m1zJP
       }
     };
     const n = clean(getNick());
-    if (n.length >= 2) auto(n); else form('Write your name to add your XP to the ranking.');
+    if (n.length >= 2) auto(n); else { send('', Object.assign({ anon: true }, r)).catch(() => {}); form('Write your name to add your XP to the ranking.'); }
   };
 })();
