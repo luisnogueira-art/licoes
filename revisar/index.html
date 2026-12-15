@@ -104,7 +104,7 @@ function task(t,i){
 function asText(D){
   const L=['📘 '+D.title,''];D.tasks.forEach((t,i)=>{let a=t.answer||'';if(t.type==='pairs')a=t.pairs.map(p=>p[0]+' = '+p[1]).join('; ');if(t.type==='free')a='(livre)';if(t.type==='notice')a=(t.pattern||'')+' (sem nota)';
     L.push((i+1)+'. '+t.q+(t.ctx?' | '+t.ctx:'')+(t.audio?' | áudio: '+t.audio:''));if(t.options)L.push('   opções: '+t.options.join(' / '));L.push('   ✓ '+a);if(t.again)L.push('   extra: '+t.again.q+(t.again.ctx?' | '+t.again.ctx:'')+' ✓ '+t.again.answer);if(t.why)L.push('   '+t.why)});
-  L.push('','Missão: '+D.mission);return L.join('\n');
+  if(D.mission)L.push('','Missão: '+D.mission);return L.join('\n');
 }
 async function show(){
   let D;
@@ -116,7 +116,7 @@ async function show(){
   h+='<h2>Resumo da aula</h2><div class="card">'+esc(D.summary)+'</div>';
   if(D.words&&D.words.length)h+='<h2>Vocabulário</h2><ul class="words">'+D.words.map(w=>'<li><b>'+esc(w[0])+'</b>'+esc(w[1])+'</li>').join('')+'</ul>';
   h+='<h2>As '+D.tasks.length+' tarefas com respostas</h2>'+D.tasks.map(task).join('');
-  h+='<h2>Missão</h2><div class="card">'+esc(D.mission)+'</div>';
+  if(D.mission)h+='<h2>Missão</h2><div class="card">'+esc(D.mission)+'</div>';
   app.innerHTML=h;
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
   const g=i=>document.getElementById(i);
