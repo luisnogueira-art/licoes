@@ -33,6 +33,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* WALLPAPER: gradiente dos wallpapers da marca (Luis, 15/12). Fundo fixo; cards de vidro por cima. */
+:root{--w1:light-dark(#FFF6EC,#1F240C);--w2:light-dark(#F6EAD6,#2E3513);--w3:light-dark(#DFDDB3,#414B1C);--w4:light-dark(#BCC17C,#58632A);
+--wb1:light-dark(rgba(168,172,87,.50),rgba(168,172,87,.22));--wb2:light-dark(rgba(88,99,41,.26),rgba(20,25,5,.45));--wb3:light-dark(rgba(255,241,228,.85),rgba(255,241,228,.10))}
+html{background:linear-gradient(135deg,var(--w1) 0%,var(--w2) 35%,var(--w3) 70%,var(--w4) 100%) fixed;min-height:100%}
+body{background:transparent!important;background-image:none!important;position:relative;isolation:isolate}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:
+ radial-gradient(55vmax 55vmax at 8% 14%,var(--wb1),transparent 62%),
+ radial-gradient(60vmax 60vmax at 95% 92%,var(--wb2),transparent 60%),
+ radial-gradient(40vmax 40vmax at 82% 8%,var(--wb3),transparent 60%),
+ radial-gradient(45vmax 45vmax at 18% 96%,var(--wb3),transparent 62%)}
+body::after{opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style>
 </head>
 <body>
 <style>
